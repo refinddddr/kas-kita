@@ -52,7 +52,7 @@ body {
   font-size: 15px;
   line-height: 1.45;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color var(--anim), color var(--anim);
 }
 
@@ -92,7 +92,7 @@ button {
   transition: padding var(--anim), box-shadow var(--anim), background-color var(--anim);
 }
 
-.sticky-header.is-collapsed {
+.sticky-header.scrolled {
   padding: calc(8px + env(safe-area-inset-top)) 18px 8px;
   box-shadow: 0 6px 14px var(--shadow-dark);
 }
@@ -118,7 +118,7 @@ button {
   transition: font-size var(--anim);
 }
 
-.sticky-header.is-collapsed .app-title {
+.sticky-header.scrolled .app-title {
   font-size: 1.1rem;
 }
 
@@ -133,7 +133,7 @@ button {
   transition: opacity var(--anim), max-width var(--anim);
 }
 
-.sticky-header.is-collapsed .header-collapsed-summary {
+.sticky-header.scrolled .header-collapsed-summary {
   opacity: 1;
   max-width: 220px;
 }
@@ -149,7 +149,7 @@ button {
   transition: max-height var(--anim), opacity var(--anim), margin-top var(--anim);
 }
 
-.sticky-header.is-collapsed .header-bottom-row {
+.sticky-header.scrolled .header-bottom-row {
   max-height: 0;
   opacity: 0;
   margin-top: 0;
@@ -158,16 +158,6 @@ button {
 .active-tab-title {
   font-size: 0.92rem;
   font-weight: 700;
-  color: var(--text-muted);
-}
-
-.sync-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--surface);
-  box-shadow: var(--neu-in);
   color: var(--text-muted);
 }
 
@@ -1350,35 +1340,85 @@ button {
   color: var(--accent-dark);
 }
 
-.contrib-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+.top-expense-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin-bottom: 16px;
 }
 
-.contrib-box {
-  gap: 6px;
+.top-expense-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--neu-in);
 }
 
-.contrib-box--ayah .contrib-name {
+.top-expense-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.top-expense-rank {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  background: var(--surface);
+  box-shadow: var(--neu-out-sm);
+}
+
+.top-expense-rank--ayah {
   color: var(--ayah-dark);
-  font-weight: 800;
 }
 
-.contrib-box--bunda .contrib-name {
+.top-expense-rank--bunda {
   color: var(--bunda-dark);
-  font-weight: 800;
 }
 
-.contrib-amount {
-  font-size: 1rem;
-  font-weight: 800;
+.top-expense-info {
+  min-width: 0;
+  flex: 1;
 }
 
-.contrib-count {
-  font-size: 0.76rem;
+.top-expense-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-expense-date {
+  font-size: 0.74rem;
   color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.top-expense-amount {
+  font-size: 0.92rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.top-expense-amount--ayah {
+  color: var(--ayah-dark);
+}
+
+.top-expense-amount--bunda {
+  color: var(--bunda-dark);
 }
 
 .detail-body {

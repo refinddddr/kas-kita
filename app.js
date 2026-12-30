@@ -52,7 +52,7 @@
   }
 
   function getGasUrl() {
-    return (state.settings.gas_url || APP_CONFIG.GAS_WEB_APP_URL || '').trim();
+    return (APP_CONFIG.GAS_WEB_APP_URL || '').trim();
   }
 
   function formatRp(num) {
@@ -126,8 +126,6 @@
 
     document.getElementById('btnSetAyah').classList.toggle('active', pengisi === 'Ayah');
     document.getElementById('btnSetBunda').classList.toggle('active', pengisi === 'Bunda');
-
-    document.getElementById('syncBadge').textContent = getGasUrl() ? 'Terhubung' : 'Lokal';
   }
 
   function getMonthTransactions() {
@@ -301,7 +299,6 @@
 
   function renderAkun() {
     document.getElementById('inputTotalBudget').value = Number(state.settings.budget_total) || 0;
-    document.getElementById('inputGasUrl').value = state.settings.gas_url || '';
 
     const listEl = document.getElementById('akunCategoryList');
     listEl.innerHTML = state.categories.map((cat) => `
@@ -374,28 +371,42 @@
   }
 
   function openContributionModal() {
-    const txs = getMonthTransactions();
-    let ayahAmt = 0;
-    let ayahCnt = 0;
-    let bundaAmt = 0;
-    let bundaCnt = 0;
+    const pengisi = state.settings.pengisi_aktif === 'Bunda' ? 'Bunda' : 'Ayah';
+    const isBunda = pengisi === 'Bunda';
+    const topExpenses = getMonthTransactions()
+      .filter((tx) => tx.jenis === 'Pengeluaran' && (tx.pengisi || 'Ayah') === pengisi)
+      .sort((a, b) => (Number(b.nominal) || 0) - (Number(a.nominal) || 0))
+      .slice(0, 3);
 
-    txs.forEach((tx) => {
-      const amt = Number(tx.nominal) || 0;
-      if (tx.pengisi === 'Bunda') {
-        bundaAmt += amt;
-        bundaCnt += 1;
-      } else {
-        ayahAmt += amt;
-        ayahCnt += 1;
-      }
-    });
+    const pill = document.getElementById('contribUserPill');
+    pill.textContent = pengisi;
+    pill.classList.toggle('user-pill--ayah', !isBunda);
+    pill.classList.toggle('user-pill--bunda', isBunda);
 
     document.getElementById('contribMonthSubtitle').textContent = formatMonthLabel(selectedYear, selectedMonth);
-    document.getElementById('contribAyahAmount').textContent = formatRp(ayahAmt);
-    document.getElementById('contribAyahCount').textContent = ayahCnt + ' transaksi';
-    document.getElementById('contribBundaAmount').textContent = formatRp(bundaAmt);
-    document.getElementById('contribBundaCount').textContent = bundaCnt + ' transaksi';
+
+    const listEl = document.getElementById('contribTopList');
+    if (topExpenses.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">Belum ada pengeluaran ' + escapeHtml(pengisi) + ' di bulan ini.</div>';
+    } else {
+      const rankCls = isBunda ? 'top-expense-rank--bunda' : 'top-expense-rank--ayah';
+      const amtCls = isBunda ? 'top-expense-amount--bunda' : 'top-expense-amount--ayah';
+      listEl.innerHTML = topExpenses.map((tx, idx) => {
+        const label = tx.item || tx.kategori || 'Pengeluaran';
+        return `
+          <div class="top-expense-item">
+            <div class="top-expense-left">
+              <div class="top-expense-rank ${rankCls}">${idx + 1}</div>
+              <div class="top-expense-info">
+                <div class="top-expense-name">${escapeHtml(label)}</div>
+                <div class="top-expense-date">${escapeHtml(tx.kategori || '')} &bull; ${escapeHtml(tx.tanggal || '')}</div>
+              </div>
+            </div>
+            <div class="top-expense-amount ${amtCls}">${formatRp(tx.nominal)}</div>
+          </div>
+        `;
+      }).join('');
+    }
     openModal('modalContribution');
   }
 
@@ -661,29 +672,23 @@
     }
   }
 
-  async function syncWithGas() {
+  async function autoFetchFromGas() {
     const url = getGasUrl();
-    if (!url) {
-      showToast('Isi URL Web App GAS terlebih dahulu');
-      return;
-    }
-    showToast('Menyinkronkan data...');
-    const res = await postToGas({
-      action: 'syncAll',
-      transaksi: state.transactions,
-      kategori: state.categories,
-      pengaturan: state.settings
-    });
-    if (res && res.ok && res.data) {
-      state.transactions = res.data.transaksi || state.transactions;
-      if (Array.isArray(res.data.kategori) && res.data.kategori.length > 0) {
-        state.categories = res.data.kategori;
+    if (!url) return;
+    try {
+      const res = await fetch(url + '?action=getAllData');
+      const json = await res.json();
+      if (json && json.ok && json.data) {
+        if (Array.isArray(json.data.transaksi) && json.data.transaksi.length > 0) {
+          state.transactions = json.data.transaksi;
+        }
+        if (Array.isArray(json.data.kategori) && json.data.kategori.length > 0) {
+          state.categories = json.data.kategori;
+        }
+        saveState();
+        renderAll();
       }
-      saveState();
-      renderAll();
-      showToast('Sinkronisasi berhasil');
-    } else {
-      showToast('Gagal terhubung ke Google Sheets');
+    } catch (e) {
     }
   }
 
@@ -969,10 +974,15 @@
     showToast('Backup JSON berhasil diunduh');
   }
 
+  function updateStickyHeader() {
+    const header = document.getElementById('stickyHeader');
+    const scrollPos = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    header.classList.toggle('scrolled', scrollPos > 25);
+  }
+
   function bindEvents() {
-    window.addEventListener('scroll', () => {
-      document.getElementById('stickyHeader').classList.toggle('is-collapsed', window.scrollY > 25);
-    }, { passive: true });
+    window.addEventListener('scroll', updateStickyHeader, { passive: true });
+    document.addEventListener('scroll', updateStickyHeader, { passive: true });
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.target));
@@ -1094,14 +1104,6 @@
       showToast('Budget bulanan disimpan');
     });
 
-    document.getElementById('btnSaveGasUrl').addEventListener('click', () => {
-      state.settings.gas_url = document.getElementById('inputGasUrl').value.trim();
-      saveState();
-      applyThemeAndIdentity();
-      showToast('URL GAS disimpan');
-    });
-
-    document.getElementById('btnManualSync').addEventListener('click', syncWithGas);
     document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
     document.getElementById('btnBackupJson').addEventListener('click', backupJson);
 
@@ -1293,4 +1295,5 @@
   setupGestures();
   renderAll();
   registerServiceWorker();
+  autoFetchFromGas();
 })();

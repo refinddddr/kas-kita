@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Kas Kita</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -27,7 +27,6 @@
       </div>
       <div class="header-bottom-row">
         <span id="headerActiveTabName" class="active-tab-title">Home</span>
-        <span id="syncBadge" class="sync-badge" title="Status Sinkronisasi">Lokal</span>
       </div>
     </header>
 
@@ -201,18 +200,6 @@
         </div>
 
         <div class="neu-card akun-section-card">
-          <h2 class="card-subtitle">Integrasi Google Sheets &amp; Drive</h2>
-          <div class="form-group">
-            <label for="inputGasUrl" class="form-label">URL Web App Google Apps Script</label>
-            <input type="url" id="inputGasUrl" class="neu-input" placeholder="https://script.google.com/macros/s/.../exec">
-          </div>
-          <div class="akun-action-grid">
-            <button type="button" id="btnSaveGasUrl" class="neu-btn">Simpan URL</button>
-            <button type="button" id="btnManualSync" class="neu-btn neu-btn--primary">Sinkronkan Sekarang</button>
-          </div>
-        </div>
-
-        <div class="neu-card akun-section-card">
           <h2 class="card-subtitle">Ekspor &amp; Cadangan Data</h2>
           <div class="akun-action-grid">
             <button type="button" id="btnExportCsv" class="neu-btn">Export CSV (;)</button>
@@ -373,20 +360,14 @@
     </div>
 
     <div id="modalContribution" class="neu-modal hidden">
-      <h3 class="modal-title">Kontribusi Bulan Ini</h3>
-      <p id="contribMonthSubtitle" class="modal-subtitle">Desember 2026</p>
-      <div class="contrib-cards">
-        <div class="stat-inset-box contrib-box contrib-box--ayah">
-          <span class="contrib-name">Ayah</span>
-          <span id="contribAyahAmount" class="contrib-amount">Rp 0</span>
-          <span id="contribAyahCount" class="contrib-count">0 transaksi</span>
+      <div class="modal-header">
+        <div>
+          <h3 id="contribTitle" class="modal-title">3 Pengeluaran Terbesar</h3>
+          <p id="contribMonthSubtitle" class="modal-subtitle">Desember 2026</p>
         </div>
-        <div class="stat-inset-box contrib-box contrib-box--bunda">
-          <span class="contrib-name">Bunda</span>
-          <span id="contribBundaAmount" class="contrib-amount">Rp 0</span>
-          <span id="contribBundaCount" class="contrib-count">0 transaksi</span>
-        </div>
+        <span id="contribUserPill" class="user-pill user-pill--ayah">Ayah</span>
       </div>
+      <div id="contribTopList" class="top-expense-list"></div>
       <button type="button" class="neu-btn full-width-btn modal-close-btn">Tutup</button>
     </div>
 
