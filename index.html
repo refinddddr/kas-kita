@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#EFF1F5" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Kas Kita</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header id="stickyHeader" class="sticky-header">
+      <div class="header-top-row">
+        <div class="header-brand-wrap">
+          <h1 class="app-title">Kas Kita</h1>
+          <span id="headerCollapsedSummary" class="header-collapsed-summary">Pengeluaran: Rp 0</span>
+        </div>
+        <button id="headerUserPill" class="user-pill user-pill--ayah" type="button" aria-label="Ringkasan Kontribusi">
+          <span class="user-pill-dot"></span>
+          <span id="headerUserLabel">Ayah</span>
+        </button>
+      </div>
+      <div class="header-bottom-row">
+        <span id="headerActiveTabName" class="active-tab-title">Home</span>
+        <span id="syncBadge" class="sync-badge" title="Status Sinkronisasi">Lokal</span>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <section id="tab-home" class="tab-panel active" data-tab="Home">
+        <div class="month-picker-bar">
+          <button type="button" class="neu-icon-btn month-prev-btn" aria-label="Bulan Sebelumnya">&#9664;</button>
+          <button type="button" id="homeMonthTrigger" class="neu-pill-btn month-label-btn">Desember 2026</button>
+          <button type="button" class="neu-icon-btn month-next-btn" aria-label="Bulan Berikutnya">&#9654;</button>
+        </div>
+
+        <div id="tiltCard" class="neu-card tilt-card">
+          <div class="tilt-card-inner">
+            <div class="card-top-meta">
+              <span class="card-eyebrow">Pengeluaran Bulan Ini</span>
+              <span id="homeBudgetPercent" class="budget-pct-badge">0%</span>
+            </div>
+            <div id="homeTotalExpense" class="card-main-amount">Rp 0</div>
+
+            <div class="progress-track">
+              <div id="homeBudgetBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-caption">
+              <span id="homeBudgetUsedText">Terpakai Rp 0</span>
+              <span id="homeBudgetLimitText">Budget Rp 0</span>
+            </div>
+
+            <div class="card-stats-grid">
+              <div class="stat-inset-box">
+                <span class="stat-label">Pemasukan</span>
+                <span id="homeTotalIncome" class="stat-value stat-value--income">Rp 0</span>
+              </div>
+              <div class="stat-inset-box">
+                <span class="stat-label">Sisa Saldo</span>
+                <span id="homeNetBalance" class="stat-value">Rp 0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header-row">
+          <h2 class="section-title">Transaksi Terbaru</h2>
+          <button type="button" id="btnSeeAllHistory" class="text-action-btn">Lihat Semua</button>
+        </div>
+        <div id="homeRecentList" class="tx-list"></div>
+      </section>
+
+      <section id="tab-riwayat" class="tab-panel" data-tab="Riwayat">
+        <div class="month-picker-bar">
+          <button type="button" class="neu-icon-btn month-prev-btn" aria-label="Bulan Sebelumnya">&#9664;</button>
+          <button type="button" id="riwayatMonthTrigger" class="neu-pill-btn month-label-btn">Desember 2026</button>
+          <button type="button" class="neu-icon-btn month-next-btn" aria-label="Bulan Berikutnya">&#9654;</button>
+        </div>
+
+        <div class="search-box-wrap">
+          <input type="search" id="riwayatSearchInput" class="neu-input" placeholder="Cari item, toko, kategori, catatan...">
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group" id="riwayatTypeFilter">
+            <button type="button" class="neu-chip active" data-type="Semua">Semua</button>
+            <button type="button" class="neu-chip" data-type="Pengeluaran">Pengeluaran</button>
+            <button type="button" class="neu-chip" data-type="Pemasukan">Pemasukan</button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-group" id="riwayatUserFilter">
+            <button type="button" class="neu-chip active" data-user="Semua">Semua Pengisi</button>
+            <button type="button" class="neu-chip chip-ayah" data-user="Ayah">Ayah</button>
+            <button type="button" class="neu-chip chip-bunda" data-user="Bunda">Bunda</button>
+          </div>
+        </div>
+
+        <div id="riwayatCountLabel" class="list-meta-label">0 transaksi</div>
+        <div id="riwayatList" class="tx-list"></div>
+      </section>
+
+      <section id="tab-rekap" class="tab-panel" data-tab="Rekap">
+        <div class="month-picker-bar">
+          <button type="button" class="neu-icon-btn month-prev-btn" aria-label="Bulan Sebelumnya">&#9664;</button>
+          <button type="button" id="rekapMonthTrigger" class="neu-pill-btn month-label-btn">Desember 2026</button>
+          <button type="button" class="neu-icon-btn month-next-btn" aria-label="Bulan Berikutnya">&#9654;</button>
+        </div>
+
+        <div class="neu-card rekap-summary-card">
+          <div class="rekap-summary-grid">
+            <div class="stat-inset-box">
+              <span class="stat-label">Pemasukan</span>
+              <span id="rekapIncome" class="stat-value stat-value--income">Rp 0</span>
+            </div>
+            <div class="stat-inset-box">
+              <span class="stat-label">Pengeluaran</span>
+              <span id="rekapExpense" class="stat-value stat-value--expense">Rp 0</span>
+            </div>
+            <div class="stat-inset-box stat-inset-box--full">
+              <span class="stat-label">Sisa Saldo Bulan Ini</span>
+              <span id="rekapBalance" class="stat-value">Rp 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="neu-card rekap-compare-card">
+          <h2 class="card-subtitle">Porsi Pengeluaran Ayah vs Bunda</h2>
+          <div class="compare-bar-track">
+            <div id="rekapAyahBar" class="compare-bar-ayah" style="width: 50%;"></div>
+            <div id="rekapBundaBar" class="compare-bar-bunda" style="width: 50%;"></div>
+          </div>
+          <div class="compare-legend">
+            <div class="compare-legend-item">
+              <span class="legend-dot legend-dot--ayah"></span>
+              <div>
+                <div class="legend-name">Ayah</div>
+                <div id="rekapAyahAmount" class="legend-val">Rp 0 (0%)</div>
+              </div>
+            </div>
+            <div class="compare-legend-item compare-legend-item--right">
+              <div>
+                <div class="legend-name">Bunda</div>
+                <div id="rekapBundaAmount" class="legend-val">Rp 0 (0%)</div>
+              </div>
+              <span class="legend-dot legend-dot--bunda"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-header-row">
+          <h2 class="section-title">Breakdown Per Kategori</h2>
+        </div>
+        <div id="rekapCategoryList" class="category-breakdown-list"></div>
+
+        <button type="button" id="btnCopyWa" class="neu-btn neu-btn--primary full-width-btn">
+          Salin Ringkasan WhatsApp
+        </button>
+      </section>
+
+      <section id="tab-akun" class="tab-panel" data-tab="Akun">
+        <div class="neu-card akun-section-card">
+          <h2 class="card-subtitle">Pengisi Aktif</h2>
+          <div class="segmented-control">
+            <button type="button" id="btnSetAyah" class="seg-btn seg-btn--ayah active" data-pengisi="Ayah">Ayah</button>
+            <button type="button" id="btnSetBunda" class="seg-btn seg-btn--bunda" data-pengisi="Bunda">Bunda</button>
+          </div>
+        </div>
+
+        <div class="neu-card akun-section-card">
+          <div class="setting-row">
+            <div>
+              <h2 class="card-subtitle">Tampilan Tema</h2>
+              <p id="themeStatusText" class="setting-desc">Mode Terang (Soft Light)</p>
+            </div>
+            <button type="button" id="btnToggleTheme" class="neu-switch" role="switch" aria-checked="false" aria-label="Toggle Mode Gelap">
+              <span class="neu-switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="neu-card akun-section-card">
+          <div class="section-header-row">
+            <h2 class="card-subtitle">Budget &amp; Kategori</h2>
+            <button type="button" id="btnAddCategory" class="neu-chip">+ Kategori</button>
+          </div>
+          <div class="form-group">
+            <label for="inputTotalBudget" class="form-label">Budget Total Bulanan (Rp)</label>
+            <div class="inline-input-row">
+              <input type="number" id="inputTotalBudget" class="neu-input" min="0" step="50000" placeholder="0">
+              <button type="button" id="btnSaveTotalBudget" class="neu-btn">Simpan</button>
+            </div>
+          </div>
+          <div id="akunCategoryList" class="akun-category-list"></div>
+        </div>
+
+        <div class="neu-card akun-section-card">
+          <h2 class="card-subtitle">Integrasi Google Sheets &amp; Drive</h2>
+          <div class="form-group">
+            <label for="inputGasUrl" class="form-label">URL Web App Google Apps Script</label>
+            <input type="url" id="inputGasUrl" class="neu-input" placeholder="https://script.google.com/macros/s/.../exec">
+          </div>
+          <div class="akun-action-grid">
+            <button type="button" id="btnSaveGasUrl" class="neu-btn">Simpan URL</button>
+            <button type="button" id="btnManualSync" class="neu-btn neu-btn--primary">Sinkronkan Sekarang</button>
+          </div>
+        </div>
+
+        <div class="neu-card akun-section-card">
+          <h2 class="card-subtitle">Ekspor &amp; Cadangan Data</h2>
+          <div class="akun-action-grid">
+            <button type="button" id="btnExportCsv" class="neu-btn">Export CSV (;)</button>
+            <button type="button" id="btnBackupJson" class="neu-btn">Backup JSON</button>
+            <label class="neu-btn file-btn-label" for="inputRestoreJson">
+              Restore JSON
+              <input type="file" id="inputRestoreJson" accept=".json,application/json" hidden>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <button type="button" class="nav-item active" data-target="tab-home">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="nav-label">Home</span>
+      </button>
+      <button type="button" class="nav-item" data-target="tab-riwayat">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="nav-label">Riwayat</span>
+      </button>
+      <button type="button" id="btnOpenAddSheet" class="nav-add-btn" aria-label="Tambah Transaksi">
+        <svg class="nav-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" class="nav-item" data-target="tab-rekap">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span class="nav-label">Rekap</span>
+      </button>
+      <button type="button" class="nav-item" data-target="tab-akun">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span class="nav-label">Akun</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="sheetBackdrop" class="sheet-backdrop" aria-hidden="true"></div>
+  <section id="txBottomSheet" class="bottom-sheet" aria-hidden="true">
+    <div id="sheetStep1" class="sheet-step sheet-step--active">
+      <div class="sheet-drag-bar"></div>
+      <div class="sheet-mode-bar">
+        <div class="segmented-control segmented-control--sm" id="sheetModeToggle">
+          <button type="button" class="seg-btn active" data-mode="satuan">Satuan</button>
+          <button type="button" class="seg-btn" data-mode="batch">Batch</button>
+        </div>
+        <div class="segmented-control segmented-control--sm" id="sheetJenisToggle">
+          <button type="button" class="seg-btn active" data-jenis="Pengeluaran">Pengeluaran</button>
+          <button type="button" class="seg-btn" data-jenis="Pemasukan">Pemasukan</button>
+        </div>
+      </div>
+
+      <div id="sheetNominalBox" class="nominal-display-box">
+        <span id="sheetBatchBadge" class="batch-count-badge hidden">Keranjang: 0 item</span>
+        <div id="sheetNominalText" class="nominal-display-value">Rp 0</div>
+        <div class="swipe-hint-text">Geser ke atas &#8593; untuk detail &bull; ke bawah &#8595; untuk tutup</div>
+      </div>
+
+      <div class="quick-chips-row">
+        <button type="button" class="neu-chip quick-chip" data-add="10000">+10rb</button>
+        <button type="button" class="neu-chip quick-chip" data-add="50000">+50rb</button>
+        <button type="button" class="neu-chip quick-chip" data-add="100000">+100rb</button>
+      </div>
+
+      <div class="numpad-grid">
+        <button type="button" class="numpad-key" data-key="1">1</button>
+        <button type="button" class="numpad-key" data-key="2">2</button>
+        <button type="button" class="numpad-key" data-key="3">3</button>
+        <button type="button" class="numpad-key" data-key="4">4</button>
+        <button type="button" class="numpad-key" data-key="5">5</button>
+        <button type="button" class="numpad-key" data-key="6">6</button>
+        <button type="button" class="numpad-key" data-key="7">7</button>
+        <button type="button" class="numpad-key" data-key="8">8</button>
+        <button type="button" class="numpad-key" data-key="9">9</button>
+        <button type="button" class="numpad-key" data-key="000">000</button>
+        <button type="button" class="numpad-key" data-key="0">0</button>
+        <button type="button" class="numpad-key" data-key="back">&#9003;</button>
+        <button type="button" class="numpad-key numpad-key--clear" data-key="clear">C</button>
+        <button type="button" id="btnStep1Next" class="numpad-key numpad-key--next">Lanjut &#8250;</button>
+      </div>
+    </div>
+
+    <div id="sheetStep2" class="sheet-step">
+      <div id="sheetStep2Header" class="step2-header">
+        <div class="sheet-drag-bar"></div>
+        <div class="step2-top-bar">
+          <button type="button" id="btnBackToStep1" class="neu-pill-btn">&#8249; Ubah Nominal</button>
+          <span id="step2NominalPreview" class="step2-nominal-pill">Rp 0</span>
+        </div>
+      </div>
+
+      <div id="sheetStep2Body" class="step2-body">
+        <div class="form-group">
+          <label class="form-label">Pilih Kategori</label>
+          <div id="categoryCarousel" class="category-carousel"></div>
+        </div>
+
+        <div class="two-col-fields">
+          <div class="form-group">
+            <label for="inputTxDate" class="form-label">Tanggal</label>
+            <input type="date" id="inputTxDate" class="neu-input">
+          </div>
+          <div class="form-group">
+            <label for="inputTxItem" class="form-label">Beli Apa / Item</label>
+            <input type="text" id="inputTxItem" class="neu-input" placeholder="Contoh: Beras 5kg">
+          </div>
+        </div>
+
+        <div id="batchActionsWrap" class="batch-actions-wrap hidden">
+          <button type="button" id="btnAddToCart" class="neu-btn neu-btn--accent full-width-btn">+ Tambah Item ke Keranjang</button>
+          <div id="batchCartList" class="batch-cart-list"></div>
+          <button type="button" id="btnAddAnotherItem" class="neu-btn full-width-btn">+ Tambah Item Lain (Numpad)</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Foto Nota</label>
+          <div class="nota-btn-row">
+            <label class="neu-btn nota-upload-btn" for="inputNotaCamera">
+              <span>Foto Nota</span>
+              <input type="file" id="inputNotaCamera" accept="image/*" capture="environment" hidden>
+            </label>
+            <label class="neu-btn nota-upload-btn" for="inputNotaGallery">
+              <span>Galeri</span>
+              <input type="file" id="inputNotaGallery" accept="image/*" hidden>
+            </label>
+          </div>
+          <div id="notaPreviewWrap" class="nota-preview-wrap hidden">
+            <img id="notaPreviewImg" class="nota-preview-img" alt="Preview Nota">
+            <button type="button" id="btnRemoveNota" class="neu-chip nota-remove-btn">Hapus Foto</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputTxToko" class="form-label">Toko / Sumber</label>
+          <input type="text" id="inputTxToko" class="neu-input" placeholder="Contoh: Pasar / Alfamart / Kantor">
+        </div>
+
+        <div class="form-group">
+          <label for="inputTxCatatan" class="form-label">Catatan</label>
+          <textarea id="inputTxCatatan" class="neu-input neu-textarea" rows="2" placeholder="Catatan tambahan (opsional)"></textarea>
+        </div>
+
+        <button type="button" id="btnSaveTransaction" class="neu-btn neu-btn--primary full-width-btn save-tx-btn">
+          Simpan Transaksi
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div id="modalOverlay" class="modal-overlay" aria-hidden="true">
+    <div id="modalMonthPicker" class="neu-modal hidden">
+      <div class="modal-header">
+        <button type="button" id="mpYearPrev" class="neu-icon-btn">&#9664;</button>
+        <span id="mpYearLabel" class="modal-title">2026</span>
+        <button type="button" id="mpYearNext" class="neu-icon-btn">&#9654;</button>
+      </div>
+      <div id="mpMonthGrid" class="month-grid"></div>
+      <button type="button" class="neu-btn full-width-btn modal-close-btn">Tutup</button>
+    </div>
+
+    <div id="modalContribution" class="neu-modal hidden">
+      <h3 class="modal-title">Kontribusi Bulan Ini</h3>
+      <p id="contribMonthSubtitle" class="modal-subtitle">Desember 2026</p>
+      <div class="contrib-cards">
+        <div class="stat-inset-box contrib-box contrib-box--ayah">
+          <span class="contrib-name">Ayah</span>
+          <span id="contribAyahAmount" class="contrib-amount">Rp 0</span>
+          <span id="contribAyahCount" class="contrib-count">0 transaksi</span>
+        </div>
+        <div class="stat-inset-box contrib-box contrib-box--bunda">
+          <span class="contrib-name">Bunda</span>
+          <span id="contribBundaAmount" class="contrib-amount">Rp 0</span>
+          <span id="contribBundaCount" class="contrib-count">0 transaksi</span>
+        </div>
+      </div>
+      <button type="button" class="neu-btn full-width-btn modal-close-btn">Tutup</button>
+    </div>
+
+    <div id="modalTxDetail" class="neu-modal hidden">
+      <div class="modal-header">
+        <h3 class="modal-title">Detail Transaksi</h3>
+        <span id="detailUserPill" class="user-pill user-pill--ayah">Ayah</span>
+      </div>
+      <div id="detailBody" class="detail-body"></div>
+      <div class="modal-action-row">
+        <button type="button" id="btnEditTxFromDetail" class="neu-btn neu-btn--primary">Edit</button>
+        <button type="button" id="btnDeleteTxFromDetail" class="neu-btn neu-btn--danger">Hapus</button>
+      </div>
+      <button type="button" class="neu-btn full-width-btn modal-close-btn">Tutup</button>
+    </div>
+
+    <div id="modalCatTx" class="neu-modal hidden">
+      <h3 id="modalCatTxTitle" class="modal-title">Kategori</h3>
+      <p id="modalCatTxSub" class="modal-subtitle">0 transaksi</p>
+      <div id="modalCatTxList" class="tx-list modal-scroll-list"></div>
+      <button type="button" class="neu-btn full-width-btn modal-close-btn">Tutup</button>
+    </div>
+
+    <div id="modalCategoryForm" class="neu-modal hidden">
+      <h3 id="catFormTitle" class="modal-title">Tambah Kategori</h3>
+      <div class="form-group">
+        <label for="catFormName" class="form-label">Nama Kategori</label>
+        <input type="text" id="catFormName" class="neu-input" placeholder="Contoh: Belanja Bulanan">
+      </div>
+      <div class="form-group">
+        <label for="catFormType" class="form-label">Jenis</label>
+        <select id="catFormType" class="neu-input">
+          <option value="Pengeluaran">Pengeluaran</option>
+          <option value="Pemasukan">Pemasukan</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="catFormBudget" class="form-label">Budget Bulanan (Rp)</label>
+        <input type="number" id="catFormBudget" class="neu-input" min="0" step="50000" placeholder="0">
+      </div>
+      <div class="modal-action-row">
+        <button type="button" id="btnSaveCatForm" class="neu-btn neu-btn--primary">Simpan</button>
+        <button type="button" class="neu-btn modal-close-btn">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

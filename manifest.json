@@ -1,0 +1,25 @@
+{
+  "name": "Kas Kita",
+  "short_name": "Kas Kita",
+  "description": "Aplikasi pendataan keuangan keluarga, budget bulanan, dan arsip foto nota.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#EFF1F5",
+  "background_color": "#EFF1F5",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
