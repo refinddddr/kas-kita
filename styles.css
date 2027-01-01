@@ -53,7 +53,32 @@ body {
   line-height: 1.45;
   min-height: 100dvh;
   overflow-x: clip;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transition: background-color var(--anim), color var(--anim);
+}
+
+.sticky-header,
+.neu-card,
+button,
+.bottom-nav,
+.tx-list,
+.wallet-carousel,
+.bottom-sheet,
+.neu-modal {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+select,
+.allow-select {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
 }
 
 button,
@@ -1490,4 +1515,309 @@ button {
 .toast.show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.privacy-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.privacy-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.wealth-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wealth-top-grid,
+.wealth-role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.wealth-role-box {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--neu-in);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.wealth-role-box--ayah {
+  border-left: 3px solid var(--ayah);
+}
+
+.wealth-role-box--bunda {
+  border-left: 3px solid var(--bunda);
+}
+
+.stat-value--ayah {
+  color: var(--ayah-dark);
+}
+
+.stat-value--bunda {
+  color: var(--bunda-dark);
+}
+
+.debt-quick-strip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--neu-in);
+  text-align: center;
+}
+
+.wallet-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 2px 14px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+
+.wallet-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.wallet-card {
+  scroll-snap-align: start;
+  flex: 0 0 172px;
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--neu-out-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wallet-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wallet-owner-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--neu-in);
+}
+
+.wallet-owner-badge--ayah {
+  color: var(--ayah-dark);
+}
+
+.wallet-owner-badge--bunda {
+  color: var(--bunda-dark);
+}
+
+.wallet-type-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.wallet-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wallet-balance {
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.home-recurring-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.recurring-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recurring-check-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--neu-in);
+  cursor: pointer;
+}
+
+.recurring-check-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.recurring-check-left input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.recurring-check-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recurring-check-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.recurring-check-amount {
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.savings-list,
+.debt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.saving-item,
+.debt-item {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--neu-out-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.saving-top,
+.debt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saving-name,
+.debt-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.saving-meta,
+.debt-meta {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saving-actions,
+.debt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.debt-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--neu-in);
+}
+
+.debt-badge--hutang {
+  color: var(--danger);
+}
+
+.debt-badge--piutang {
+  color: var(--bunda-dark);
+}
+
+.debt-badge--lunas {
+  color: var(--text-muted);
+}
+
+.sheet-top-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.sheet-top-tools .segmented-control {
+  flex: 1;
+}
+
+.sheet-jenis-control {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 12px;
+}
+
+.tx-avatar--transfer {
+  color: var(--text-muted);
+}
+
+.tx-amount--transfer {
+  color: var(--text-muted);
+}
+
+.checkbox-inline-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkbox-inline-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
 }
