@@ -25,6 +25,7 @@
   let selectedRekapCategory = null;
   let activeLaporanMode = 'ringkasan';
   let activeAnggaranPill = 'pagu';
+  let carouselWalletOwner = 'Semua';
   let riwayatRoleFilter = 'Semua';
   let riwayatCatFilter = 'Semua';
   let riwayatFilterOpen = false;
@@ -440,26 +441,40 @@
   }
 
   function renderLaporanWalletCarousel() {
+    document.querySelectorAll('#carouselWalletFilter .carousel-pill').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.walletOwner === carouselWalletOwner);
+    });
+
+    const filteredWallets = carouselWalletOwner === 'Semua'
+      ? state.wallets
+      : state.wallets.filter((w) => w.pemilik === carouselWalletOwner);
+
     const carousel = document.getElementById('laporanWalletCarousel');
     const dotsEl = document.getElementById('laporanWalletDots');
-    if (state.wallets.length === 0) {
-      carousel.innerHTML = '<div class="empty-state" style="width:100%;">Belum ada dompet atau rekening.</div>';
+    if (filteredWallets.length === 0) {
+      carousel.innerHTML = '<div class="empty-state" style="width:100%;">Tidak ada dompet untuk filter ini.</div>';
       dotsEl.innerHTML = '';
       return;
     }
-    carousel.innerHTML = state.wallets.map((w) => {
+    carousel.innerHTML = filteredWallets.map((w) => {
       const ownerCls = w.pemilik === 'Bunda'
         ? 'laporan-wallet-card--bunda'
         : (w.pemilik === 'Ayah' ? 'laporan-wallet-card--ayah' : '');
       return `
         <div class="laporan-wallet-card ${ownerCls}">
-          <span class="laporan-wallet-owner">${escapeHtml(w.pemilik)} &bull; ${escapeHtml(w.jenis_akun)}</span>
-          <span class="laporan-wallet-name">${escapeHtml(w.nama_akun)}</span>
-          <span class="laporan-wallet-saldo">${formatDisplayRp(w.saldo_terakhir)}</span>
+          <div class="laporan-wallet-card-top">
+            <span class="laporan-wallet-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            </span>
+            <span class="laporan-wallet-owner">${escapeHtml(w.pemilik)}</span>
+          </div>
+          <div class="laporan-wallet-name">${escapeHtml(w.nama_akun)}</div>
+          <div class="laporan-wallet-saldo">${formatDisplayRp(w.saldo_terakhir)}</div>
         </div>
       `;
     }).join('');
-    dotsEl.innerHTML = state.wallets.map((_, idx) => `
+    carousel.scrollLeft = 0;
+    dotsEl.innerHTML = filteredWallets.map((_, idx) => `
       <button type="button" class="carousel-dot ${idx === 0 ? 'active' : ''}" data-slide-idx="${idx}" aria-label="Dompet ${idx + 1}"></button>
     `).join('');
   }
@@ -1985,6 +2000,13 @@
       if (!btn) return;
       activeLaporanMode = btn.dataset.laporanMode;
       renderLaporan();
+    });
+
+    document.getElementById('carouselWalletFilter').addEventListener('click', (e) => {
+      const btn = e.target.closest('.carousel-pill');
+      if (!btn) return;
+      carouselWalletOwner = btn.dataset.walletOwner || 'Semua';
+      renderLaporanWalletCarousel();
     });
 
     document.getElementById('laporanWalletCarousel').addEventListener('scroll', (e) => {
