@@ -2588,3 +2588,52 @@ button {
   border: 1px solid var(--border);
   color: var(--text-muted);
 }
+
+.badge-row-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mini-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.mini-badge--auto {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.28);
+  color: #2563EB;
+}
+
+.mini-badge--manual {
+  background: rgba(22, 163, 74, 0.12);
+  border-color: rgba(22, 163, 74, 0.28);
+  color: #16A34A;
+}
+
+.mini-badge--warn {
+  background: rgba(234, 88, 12, 0.12);
+  border-color: rgba(234, 88, 12, 0.28);
+  color: #EA580C;
+}
+
+.mini-badge--danger {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.28);
+  color: #DC2626;
+}
+
+.due-bill-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}

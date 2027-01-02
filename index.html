@@ -113,10 +113,18 @@
 
         <div id="homeDueRecurringCard" class="neu-card home-recurring-card hidden">
           <div class="section-header-row">
-            <h2 class="card-subtitle">Pengingat Tagihan Hari Ini</h2>
+            <h2 class="card-subtitle">Pengingat Tagihan Rutin</h2>
             <span id="homeDueRecurringCount" class="budget-pct-badge">0 jatuh tempo</span>
           </div>
           <div id="homeDueRecurringList" class="recurring-check-list"></div>
+        </div>
+
+        <div id="homeDueTargetCard" class="neu-card home-recurring-card hidden">
+          <div class="section-header-row">
+            <h2 class="card-subtitle">Pengingat Target Jatuh Tempo</h2>
+            <span id="homeDueTargetCount" class="budget-pct-badge">0 target</span>
+          </div>
+          <div id="homeDueTargetList" class="recurring-check-list"></div>
         </div>
 
         <div class="section-header-row">
@@ -407,6 +415,18 @@
             <button type="button" id="btnAddWallet" class="neu-chip">+ Rekening</button>
           </div>
           <div id="akunWalletList" class="akun-category-list"></div>
+        </div>
+
+        <div class="neu-card akun-section-card">
+          <div class="setting-row">
+            <div>
+              <h2 class="card-subtitle">Notifikasi Jatuh Tempo</h2>
+              <p id="notifStatusText" class="setting-desc">Nonaktif</p>
+            </div>
+            <button type="button" id="btnToggleNotif" class="neu-switch" role="switch" aria-checked="false" aria-label="Aktifkan Notifikasi Jatuh Tempo">
+              <span class="neu-switch-thumb"></span>
+            </button>
+          </div>
         </div>
 
         <div class="neu-card akun-section-card">
@@ -774,6 +794,21 @@
           <input type="number" id="savingFormDuration" class="neu-input" min="1" max="240" value="12">
         </div>
       </div>
+      <div class="two-col-fields">
+        <div class="form-group">
+          <label for="savingFormTargetDate" class="form-label">Tanggal Batas / Jatuh Tempo</label>
+          <input type="date" id="savingFormTargetDate" class="neu-input">
+        </div>
+        <div class="form-group">
+          <label for="savingFormRemind" class="form-label">Pengingat Sebelum</label>
+          <select id="savingFormRemind" class="neu-input">
+            <option value="7">H-7</option>
+            <option value="14">H-14</option>
+            <option value="30" selected>H-30</option>
+            <option value="60">H-60</option>
+          </select>
+        </div>
+      </div>
       <div id="savingMonthlyPreview" class="list-meta-label">Sisihan per bulan: Rp 0</div>
       <div class="form-group">
         <label for="savingFormCurrent" class="form-label">Sudah Terkumpul (Rp)</label>
@@ -814,8 +849,44 @@
           <input type="number" id="recFormAmount" class="neu-input" min="0" step="10000" placeholder="0">
         </div>
         <div class="form-group">
-          <label for="recFormDay" class="form-label">Tgl Jatuh Tempo (1-28)</label>
-          <input type="number" id="recFormDay" class="neu-input" min="1" max="28" value="1">
+          <label for="recFormDay" class="form-label">Tgl Jatuh Tempo (1-31)</label>
+          <input type="number" id="recFormDay" class="neu-input" min="1" max="31" value="1">
+        </div>
+      </div>
+      <div class="two-col-fields">
+        <div class="form-group">
+          <label for="recFormOwner" class="form-label">Pemilik</label>
+          <select id="recFormOwner" class="neu-input">
+            <option value="Ayah">Ayah</option>
+            <option value="Bunda">Bunda</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="recFormMode" class="form-label">Mode</label>
+          <select id="recFormMode" class="neu-input">
+            <option value="Manual">Pengingat Manual</option>
+            <option value="Auto Debit">Auto Debit (Otomatis)</option>
+          </select>
+        </div>
+      </div>
+      <div class="two-col-fields">
+        <div class="form-group">
+          <label for="recFormRemind" class="form-label">Pengingat Sebelum</label>
+          <select id="recFormRemind" class="neu-input">
+            <option value="0">Tidak ada</option>
+            <option value="1">H-1</option>
+            <option value="3" selected>H-3</option>
+            <option value="7">H-7</option>
+            <option value="14">H-14</option>
+            <option value="30">H-30</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="recFormStatus" class="form-label">Status</label>
+          <select id="recFormStatus" class="neu-input">
+            <option value="Aktif">Aktif</option>
+            <option value="Jeda">Jeda</option>
+          </select>
         </div>
       </div>
       <div class="form-group">

@@ -31,6 +31,7 @@
   let riwayatFilterOpen = false;
   let pinInput = '';
   let isUnlocked = false;
+  let swReg = null;
 
   let sheetState = {
     mode: 'satuan',
@@ -396,30 +397,74 @@
     document.getElementById('homeAyahExpense').textContent = formatDisplayRp(ayahExp);
     document.getElementById('homeBundaExpense').textContent = formatDisplayRp(bundaExp);
 
-    const todayDay = new Date().getDate();
-    const curYear = new Date().getFullYear();
-    const curMonth = new Date().getMonth();
-    const pendingToday = getPendingRecurringForMonth(curYear, curMonth).filter(
-      (r) => Number(r.tanggal_jatuh_tempo) === todayDay
-    );
+    const today = new Date();
+    const todayDay = today.getDate();
+    const curYear = today.getFullYear();
+    const curMonth = today.getMonth();
+    const maxDay = new Date(curYear, curMonth + 1, 0).getDate();
+    const pendingDueRec = getPendingRecurringForMonth(curYear, curMonth).filter((r) => {
+      if ((r.mode || 'Manual') === 'Auto Debit') return false;
+      const dueDay = Math.min(maxDay, Math.max(1, Number(r.tanggal_jatuh_tempo) || 1));
+      const daysUntil = dueDay - todayDay;
+      const remind = r.remind_days !== undefined ? Number(r.remind_days) : 3;
+      return daysUntil >= 0 && daysUntil <= remind;
+    });
 
     const dueCard = document.getElementById('homeDueRecurringCard');
     const dueList = document.getElementById('homeDueRecurringList');
-    if (pendingToday.length > 0) {
+    if (pendingDueRec.length > 0) {
       dueCard.classList.remove('hidden');
-      document.getElementById('homeDueRecurringCount').textContent = pendingToday.length + ' jatuh tempo';
-      dueList.innerHTML = pendingToday.map((r) => `
-        <div class="due-bill-row">
-          <div class="akun-cat-info">
-            <div class="recurring-check-title">${escapeHtml(r.nama)}</div>
-            <div class="recurring-check-sub">${escapeHtml(r.kategori)} &bull; ${formatDisplayRp(r.nominal)}</div>
+      document.getElementById('homeDueRecurringCount').textContent = pendingDueRec.length + ' tagihan';
+      dueList.innerHTML = pendingDueRec.map((r) => {
+        const dueDay = Math.min(maxDay, Math.max(1, Number(r.tanggal_jatuh_tempo) || 1));
+        const diff = dueDay - todayDay;
+        const hLabel = diff === 0 ? 'Hari ini' : ('H-' + diff);
+        return `
+          <div class="due-bill-row">
+            <div class="akun-cat-info">
+              <div class="recurring-check-title">${escapeHtml(r.nama)}</div>
+              <div class="recurring-check-sub">${hLabel} &bull; ${escapeHtml(r.kategori)} &bull; ${formatDisplayRp(r.nominal)}</div>
+            </div>
+            <button type="button" class="neu-btn neu-btn--primary btn-pay-due-rec" data-pay-rec-id="${escapeHtml(r.id)}">Bayar / Catat</button>
           </div>
-          <button type="button" class="neu-btn neu-btn--primary btn-pay-due-rec" data-pay-rec-id="${escapeHtml(r.id)}">Bayar / Catat</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     } else {
       dueCard.classList.add('hidden');
       dueList.innerHTML = '';
+    }
+
+    const dueTargets = state.savings.filter((s) => {
+      const target = Number(s.target_nominal) || 0;
+      const curr = Number(s.terkumpul_nominal) || 0;
+      if (curr >= target && target > 0) return false;
+      const info = getTargetDaysInfo(s);
+      return info.hasDate && info.daysLeft <= info.remindDays;
+    });
+
+    const dueTargetCard = document.getElementById('homeDueTargetCard');
+    const dueTargetList = document.getElementById('homeDueTargetList');
+    if (dueTargets.length > 0) {
+      dueTargetCard.classList.remove('hidden');
+      document.getElementById('homeDueTargetCount').textContent = dueTargets.length + ' target';
+      dueTargetList.innerHTML = dueTargets.map((s) => {
+        const info = getTargetDaysInfo(s);
+        return `
+          <div class="due-bill-row">
+            <div class="akun-cat-info">
+              <div class="recurring-check-title">${escapeHtml(s.nama_pos)}</div>
+              <div class="recurring-check-sub">${escapeHtml(info.label)}</div>
+            </div>
+            <div class="due-bill-actions">
+              <button type="button" class="neu-chip btn-goto-target">Lihat Target</button>
+              <button type="button" class="neu-btn neu-btn--primary btn-quick-deposit-target" data-deposit-saving-id="${escapeHtml(s.id)}">+ Setor</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } else {
+      dueTargetCard.classList.add('hidden');
+      dueTargetList.innerHTML = '';
     }
 
     const recent = txs.slice(0, 5);
@@ -804,19 +849,70 @@
       recListEl.innerHTML = '<div class="empty-state">Belum ada tagihan atau transaksi rutin.</div>';
       return;
     }
-    recListEl.innerHTML = state.recurring.map((r) => `
-      <div class="akun-cat-row" data-rec-id="${escapeHtml(r.id)}">
-        <div class="akun-cat-info">
-          <div class="akun-cat-name">${escapeHtml(r.nama)} ${r.aktif === false ? '(Nonaktif)' : ''}</div>
-          <div class="akun-cat-meta">${escapeHtml(r.kategori)} &bull; ${escapeHtml(getWalletName(r.akun_id) || '-')} &bull; Tgl ${r.tanggal_jatuh_tempo} &bull; ${formatDisplayRp(r.nominal)}</div>
+    recListEl.innerHTML = state.recurring.map((r) => {
+      const mode = r.mode === 'Auto Debit' ? 'Auto Debit' : 'Manual';
+      const modeCls = mode === 'Auto Debit' ? 'mini-badge--auto' : 'mini-badge--manual';
+      const remind = r.remind_days !== undefined ? Number(r.remind_days) : 3;
+      const remindBadge = remind > 0 ? `<span class="mini-badge">H-${remind}</span>` : '';
+      return `
+        <div class="akun-cat-row" data-rec-id="${escapeHtml(r.id)}">
+          <div class="akun-cat-info">
+            <div class="akun-cat-name">${escapeHtml(r.nama)} ${r.aktif === false ? '(Jeda)' : ''}</div>
+            <div class="akun-cat-meta">${escapeHtml(r.kategori)} &bull; ${escapeHtml(getWalletName(r.akun_id) || '-')} &bull; Tgl ${r.tanggal_jatuh_tempo} &bull; ${formatDisplayRp(r.nominal)}</div>
+            <div class="badge-row-wrap">
+              <span class="mini-badge ${modeCls}">${mode}</span>
+              ${remindBadge}
+              <span class="mini-badge">${escapeHtml(r.pengisi || 'Ayah')}</span>
+            </div>
+          </div>
+          <div class="akun-cat-actions">
+            <button type="button" class="neu-chip btn-toggle-rec" data-rec-id="${escapeHtml(r.id)}">${r.aktif === false ? 'Aktifkan' : 'Jeda'}</button>
+            <button type="button" class="neu-chip btn-edit-rec" data-rec-id="${escapeHtml(r.id)}">Edit</button>
+            <button type="button" class="neu-chip btn-del-rec" data-rec-id="${escapeHtml(r.id)}">Hapus</button>
+          </div>
         </div>
-        <div class="akun-cat-actions">
-          <button type="button" class="neu-chip btn-toggle-rec" data-rec-id="${escapeHtml(r.id)}">${r.aktif === false ? 'Aktifkan' : 'Pause'}</button>
-          <button type="button" class="neu-chip btn-edit-rec" data-rec-id="${escapeHtml(r.id)}">Edit</button>
-          <button type="button" class="neu-chip btn-del-rec" data-rec-id="${escapeHtml(r.id)}">Hapus</button>
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
+  }
+
+  function getTargetDaysInfo(s) {
+    if (!s.tanggal_target) {
+      return { hasDate: false, daysLeft: null, remindDays: 30, label: '', cls: '' };
+    }
+    const parts = String(s.tanggal_target).slice(0, 10).split('-');
+    if (parts.length !== 3) {
+      return { hasDate: false, daysLeft: null, remindDays: 30, label: '', cls: '' };
+    }
+    const targetDt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    const todayDt = new Date();
+    const todayMid = new Date(todayDt.getFullYear(), todayDt.getMonth(), todayDt.getDate());
+    const daysLeft = Math.ceil((targetDt.getTime() - todayMid.getTime()) / 86400000);
+    const remindDays = s.remind_days !== undefined ? Number(s.remind_days) : 30;
+    const dateLabel = Number(parts[2]) + ' ' + MONTHS_ID[Number(parts[1]) - 1].slice(0, 3) + ' ' + parts[0];
+
+    if (daysLeft < 0) {
+      return { hasDate: true, daysLeft, remindDays, label: 'Lewat jatuh tempo (' + dateLabel + ')', cls: 'mini-badge--danger' };
+    }
+    if (daysLeft === 0) {
+      return { hasDate: true, daysLeft, remindDays, label: 'Jatuh tempo hari ini (' + dateLabel + ')', cls: 'mini-badge--danger' };
+    }
+    if (daysLeft <= remindDays) {
+      return { hasDate: true, daysLeft, remindDays, label: 'H-' + daysLeft + ' • ' + dateLabel, cls: 'mini-badge--warn' };
+    }
+    return { hasDate: true, daysLeft, remindDays, label: 'Jatuh tempo: ' + dateLabel + ' • ' + daysLeft + ' hari lagi', cls: '' };
+  }
+
+  function getSavingMonthlyRecommend(s) {
+    const target = Number(s.target_nominal) || 0;
+    const curr = Number(s.terkumpul_nominal) || 0;
+    const remaining = Math.max(0, target - curr);
+    const info = getTargetDaysInfo(s);
+    if (info.hasDate) {
+      const monthsLeft = Math.max(1, Math.ceil(Math.max(1, info.daysLeft) / 30));
+      return Math.ceil(remaining / monthsLeft);
+    }
+    const durasi = Math.max(1, Number(s.durasi_bulan) || 1);
+    return Number(s.sisihan_bulanan) || Math.ceil(target / durasi);
   }
 
   function renderAnggaranTarget() {
@@ -828,21 +924,25 @@
     savingsEl.innerHTML = state.savings.map((s) => {
       const target = Number(s.target_nominal) || 0;
       const curr = Number(s.terkumpul_nominal) || 0;
-      const durasi = Math.max(1, Number(s.durasi_bulan) || 1);
-      const sisihan = Number(s.sisihan_bulanan) || Math.ceil(target / durasi);
+      const sisihan = getSavingMonthlyRecommend(s);
       const pct = target > 0 ? Math.min(100, Math.round((curr / target) * 100)) : 0;
+      const info = getTargetDaysInfo(s);
+      const timeBadge = info.hasDate
+        ? `<div class="badge-row-wrap"><span class="mini-badge ${info.cls}">${escapeHtml(info.label)}</span></div>`
+        : '';
       return `
         <div class="saving-item">
           <div class="saving-top">
             <span class="saving-name">${escapeHtml(s.nama_pos)}</span>
             <span class="budget-pct-badge">${pct}%</span>
           </div>
+          ${timeBadge}
           <div class="progress-track">
             <div class="progress-fill" style="width: ${pct}%;"></div>
           </div>
           <div class="saving-meta">
             <span>Terkumpul: ${formatDisplayRp(curr)} / ${formatDisplayRp(target)}</span>
-            <span>Sisihan: ${formatDisplayRp(sisihan)}/bln (${durasi} bln)</span>
+            <span>Sisihan: ${formatDisplayRp(sisihan)}/bln</span>
           </div>
           <div class="saving-actions">
             <button type="button" class="neu-chip btn-deposit-saving" data-saving-id="${escapeHtml(s.id)}">+ Setor Bulanan</button>
@@ -909,6 +1009,12 @@
   function renderAkun() {
     const activeRole = state.settings.pengisi_aktif === 'Bunda' ? 'Bunda' : 'Ayah';
     document.getElementById('ubahPinTitle').textContent = 'Ubah PIN (' + activeRole + ')';
+
+    const notifEnabled = Boolean(state.settings.notif_enabled) && ('Notification' in window) && Notification.permission === 'granted';
+    const notifBtn = document.getElementById('btnToggleNotif');
+    const notifTxt = document.getElementById('notifStatusText');
+    notifBtn.setAttribute('aria-checked', notifEnabled ? 'true' : 'false');
+    notifTxt.textContent = notifEnabled ? 'Aktif (Pengingat H- & Jatuh Tempo)' : 'Nonaktif';
 
     const walletListEl = document.getElementById('akunWalletList');
     if (state.wallets.length === 0) {
@@ -1374,10 +1480,148 @@
           if (p.pin_bunda) state.settings.pin_bunda = String(p.pin_bunda);
         }
         saveState();
+        processAutoDebits();
         renderAll();
+        checkAndSendDueNotifications();
       }
     } catch (e) {
     }
+  }
+
+  async function processAutoDebits() {
+    const today = new Date();
+    const curYear = today.getFullYear();
+    const curMonth = today.getMonth();
+    const todayDay = today.getDate();
+    const curMonthKey = getMonthKey(curYear, curMonth);
+    const maxDay = new Date(curYear, curMonth + 1, 0).getDate();
+    const newTxs = [];
+    const updatedRecs = [];
+
+    state.recurring.forEach((r) => {
+      if (r.aktif === false || r.mode !== 'Auto Debit') return;
+      const dueDay = Math.min(maxDay, Math.max(1, Number(r.tanggal_jatuh_tempo) || 1));
+      if (todayDay < dueDay) return;
+      if (r.last_run_month === curMonthKey) return;
+
+      const alreadyExists = state.transactions.some(
+        (tx) => tx.ref_id === r.id && String(tx.tanggal || '').startsWith(curMonthKey)
+      );
+      if (alreadyExists) {
+        r.last_run_month = curMonthKey;
+        updatedRecs.push(r);
+        return;
+      }
+
+      const akunId = r.akun_id || getDefaultWalletId(r.pengisi || 'Ayah');
+      const tx = {
+        id: generateId('tx'),
+        tanggal: curMonthKey + '-' + String(dueDay).padStart(2, '0'),
+        jenis: r.jenis || 'Pengeluaran',
+        kategori: r.kategori || 'Lainnya',
+        item: r.nama,
+        nominal: Number(r.nominal) || 0,
+        toko: 'Auto Debit',
+        catatan: '[Auto Debit] ' + r.nama,
+        pengisi: r.pengisi || 'Ayah',
+        id_batch: '',
+        nota_url: '',
+        created_at: new Date().toISOString(),
+        akun_id: akunId,
+        nama_akun: getWalletName(akunId),
+        akun_tujuan_id: '',
+        nama_akun_tujuan: '',
+        ref_id: r.id
+      };
+      newTxs.push(tx);
+      r.last_run_month = curMonthKey;
+      updatedRecs.push(r);
+    });
+
+    if (newTxs.length > 0 || updatedRecs.length > 0) {
+      if (newTxs.length > 0) {
+        state.transactions = newTxs.concat(state.transactions);
+      }
+      recalculateWalletBalances();
+      saveState();
+      renderAll();
+      if (newTxs.length > 0) {
+        showToast(newTxs.length + ' Auto Debit dicatat otomatis');
+      }
+      if (getGasUrl()) {
+        if (newTxs.length > 0) {
+          await postToGas({ action: 'addTransactions', items: newTxs });
+        }
+        for (let i = 0; i < updatedRecs.length; i++) {
+          await postToGas({ action: 'saveRecurring', recurring: updatedRecs[i] });
+        }
+      }
+    }
+  }
+
+  function sendLocalNotification(title, body, tag) {
+    if (swReg && typeof swReg.showNotification === 'function') {
+      swReg.showNotification(title, {
+        body,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag
+      });
+    } else if ('Notification' in window) {
+      new Notification(title, { body, icon: './icon-192.png', tag });
+    }
+  }
+
+  function checkAndSendDueNotifications() {
+    if (!state.settings.notif_enabled) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+    const todayIso = getTodayIso();
+    const sentKey = 'kas_kita_notif_sent_' + todayIso;
+    let sentList = [];
+    try {
+      sentList = JSON.parse(localStorage.getItem(sentKey) || '[]');
+      if (!Array.isArray(sentList)) sentList = [];
+    } catch (e) {
+      sentList = [];
+    }
+    const sentSet = new Set(sentList);
+
+    const today = new Date();
+    const curYear = today.getFullYear();
+    const curMonth = today.getMonth();
+    const todayDay = today.getDate();
+    const maxDay = new Date(curYear, curMonth + 1, 0).getDate();
+
+    getPendingRecurringForMonth(curYear, curMonth).forEach((r) => {
+      const dueDay = Math.min(maxDay, Math.max(1, Number(r.tanggal_jatuh_tempo) || 1));
+      const diff = dueDay - todayDay;
+      const remind = r.remind_days !== undefined ? Number(r.remind_days) : 3;
+      if (diff >= 0 && diff <= remind) {
+        const key = 'rec_' + r.id;
+        if (!sentSet.has(key)) {
+          const when = diff === 0 ? 'jatuh tempo hari ini' : ('jatuh tempo H-' + diff);
+          sendLocalNotification('Tagihan Rutin: ' + r.nama, when + ' • ' + formatRp(r.nominal), key);
+          sentSet.add(key);
+        }
+      }
+    });
+
+    state.savings.forEach((s) => {
+      const target = Number(s.target_nominal) || 0;
+      const curr = Number(s.terkumpul_nominal) || 0;
+      if (curr >= target && target > 0) return;
+      const info = getTargetDaysInfo(s);
+      if (info.hasDate && info.daysLeft <= info.remindDays) {
+        const key = 'tab_' + s.id;
+        if (!sentSet.has(key)) {
+          sendLocalNotification('Target Tabungan: ' + s.nama_pos, info.label, key);
+          sentSet.add(key);
+        }
+      }
+    });
+
+    localStorage.setItem(sentKey, JSON.stringify(Array.from(sentSet)));
   }
 
   async function saveTransactionFlow() {
@@ -1852,9 +2096,16 @@
 
   function updateSavingMonthlyPreview() {
     const target = Number(document.getElementById('savingFormTarget').value) || 0;
+    const curr = Number(document.getElementById('savingFormCurrent').value) || 0;
     const durasi = Math.max(1, Number(document.getElementById('savingFormDuration').value) || 1);
-    const sisihan = Math.ceil(target / durasi);
-    document.getElementById('savingMonthlyPreview').textContent = 'Sisihan per bulan: ' + formatDisplayRp(sisihan);
+    const targetDate = document.getElementById('savingFormTargetDate').value;
+    const sisihan = getSavingMonthlyRecommend({
+      target_nominal: target,
+      terkumpul_nominal: curr,
+      durasi_bulan: durasi,
+      tanggal_target: targetDate
+    });
+    document.getElementById('savingMonthlyPreview').textContent = 'Rekomendasi sisihan: ' + formatDisplayRp(sisihan) + '/bulan';
   }
 
   function getMemberPin(role) {
@@ -2074,6 +2325,27 @@
         recordSingleRecurring(payDueBtn.dataset.payRecId);
         return;
       }
+      const gotoTargetBtn = e.target.closest('.btn-goto-target');
+      if (gotoTargetBtn) {
+        activeAnggaranPill = 'target';
+        renderAnggaran();
+        switchTab('tab-anggaran');
+        return;
+      }
+      const quickDepBtn = e.target.closest('.btn-quick-deposit-target');
+      if (quickDepBtn && quickDepBtn.dataset.depositSavingId) {
+        const s = state.savings.find((item) => item.id === quickDepBtn.dataset.depositSavingId);
+        if (!s) return;
+        const sisihan = getSavingMonthlyRecommend(s);
+        s.terkumpul_nominal = (Number(s.terkumpul_nominal) || 0) + sisihan;
+        saveState();
+        renderAll();
+        showToast('Setor +' + formatRp(sisihan) + ' ke ' + s.nama_pos);
+        if (getGasUrl()) {
+          postToGas({ action: 'saveSaving', saving: s });
+        }
+        return;
+      }
       const txEl = e.target.closest('.tx-item');
       if (txEl && txEl.dataset.txId) {
         openTxDetailModal(txEl.dataset.txId);
@@ -2121,6 +2393,36 @@
       document.getElementById('pinErrorMsg').textContent = '';
       document.getElementById('app').classList.add('hidden');
       document.getElementById('pinLockScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('btnToggleNotif').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        showToast('Browser tidak mendukung notifikasi');
+        return;
+      }
+      if (state.settings.notif_enabled) {
+        state.settings.notif_enabled = false;
+        saveState();
+        renderAkun();
+        showToast('Notifikasi dinonaktifkan');
+        return;
+      }
+      let perm = Notification.permission;
+      if (perm === 'default') {
+        perm = await Notification.requestPermission();
+      }
+      if (perm === 'granted') {
+        state.settings.notif_enabled = true;
+        saveState();
+        renderAkun();
+        showToast('Notifikasi jatuh tempo aktif');
+        checkAndSendDueNotifications();
+      } else {
+        state.settings.notif_enabled = false;
+        saveState();
+        renderAkun();
+        showToast('Izin notifikasi ditolak browser');
+      }
     });
 
     document.getElementById('btnSavePin').addEventListener('click', async () => {
@@ -2661,6 +2963,8 @@
       document.getElementById('savingFormName').value = '';
       document.getElementById('savingFormTarget').value = '';
       document.getElementById('savingFormDuration').value = '12';
+      document.getElementById('savingFormTargetDate').value = '';
+      document.getElementById('savingFormRemind').value = '30';
       document.getElementById('savingFormCurrent').value = '0';
       document.getElementById('savingFormNote').value = '';
       updateSavingMonthlyPreview();
@@ -2669,17 +2973,18 @@
 
     document.getElementById('savingFormTarget').addEventListener('input', updateSavingMonthlyPreview);
     document.getElementById('savingFormDuration').addEventListener('input', updateSavingMonthlyPreview);
+    document.getElementById('savingFormTargetDate').addEventListener('change', updateSavingMonthlyPreview);
+    document.getElementById('savingFormCurrent').addEventListener('input', updateSavingMonthlyPreview);
 
     document.getElementById('anggaranSavingsList').addEventListener('click', async (e) => {
       const depBtn = e.target.closest('.btn-deposit-saving');
       if (depBtn) {
         const s = state.savings.find((item) => item.id === depBtn.dataset.savingId);
         if (!s) return;
-        const durasi = Math.max(1, Number(s.durasi_bulan) || 1);
-        const sisihan = Number(s.sisihan_bulanan) || Math.ceil((Number(s.target_nominal) || 0) / durasi);
+        const sisihan = getSavingMonthlyRecommend(s);
         s.terkumpul_nominal = (Number(s.terkumpul_nominal) || 0) + sisihan;
         saveState();
-        renderAnggaranTarget();
+        renderAll();
         showToast('Setor +' + formatRp(sisihan) + ' ke ' + s.nama_pos);
         if (getGasUrl()) {
           await postToGas({ action: 'saveSaving', saving: s });
@@ -2695,6 +3000,8 @@
         document.getElementById('savingFormName').value = s.nama_pos;
         document.getElementById('savingFormTarget').value = s.target_nominal;
         document.getElementById('savingFormDuration').value = s.durasi_bulan || 12;
+        document.getElementById('savingFormTargetDate').value = s.tanggal_target || '';
+        document.getElementById('savingFormRemind').value = String(s.remind_days !== undefined ? s.remind_days : 30);
         document.getElementById('savingFormCurrent').value = s.terkumpul_nominal;
         document.getElementById('savingFormNote').value = s.catatan || '';
         updateSavingMonthlyPreview();
@@ -2706,7 +3013,7 @@
         const id = delBtn.dataset.savingId;
         state.savings = state.savings.filter((s) => s.id !== id);
         saveState();
-        renderAnggaranTarget();
+        renderAll();
         showToast('Target tabungan dihapus');
         if (getGasUrl()) {
           await postToGas({ action: 'deleteSaving', id });
@@ -2718,9 +3025,13 @@
       const nama_pos = document.getElementById('savingFormName').value.trim();
       const target_nominal = Number(document.getElementById('savingFormTarget').value) || 0;
       const durasi_bulan = Math.max(1, Number(document.getElementById('savingFormDuration').value) || 1);
-      const sisihan_bulanan = Math.ceil(target_nominal / durasi_bulan);
+      const tanggal_target = document.getElementById('savingFormTargetDate').value;
+      const remind_days = Number(document.getElementById('savingFormRemind').value) || 30;
       const terkumpul_nominal = Number(document.getElementById('savingFormCurrent').value) || 0;
       const catatan = document.getElementById('savingFormNote').value.trim();
+      const sisihan_bulanan = getSavingMonthlyRecommend({
+        target_nominal, terkumpul_nominal, durasi_bulan, tanggal_target
+      });
 
       if (!nama_pos || target_nominal <= 0) {
         showToast('Nama target dan total biaya wajib diisi');
@@ -2732,7 +3043,7 @@
         const idx = state.savings.findIndex((s) => s.id === editingSavingId);
         if (idx !== -1) {
           state.savings[idx] = Object.assign({}, state.savings[idx], {
-            nama_pos, target_nominal, durasi_bulan, sisihan_bulanan, terkumpul_nominal, catatan
+            nama_pos, target_nominal, durasi_bulan, sisihan_bulanan, terkumpul_nominal, tanggal_target, remind_days, catatan
           });
           savedSaving = state.savings[idx];
         }
@@ -2744,7 +3055,8 @@
           terkumpul_nominal,
           durasi_bulan,
           sisihan_bulanan,
-          tanggal_target: '',
+          tanggal_target,
+          remind_days,
           catatan,
           created_at: new Date().toISOString()
         };
@@ -2753,7 +3065,7 @@
 
       saveState();
       closeModal();
-      renderAnggaranTarget();
+      renderAll();
       showToast('Target tabungan disimpan');
       if (getGasUrl() && savedSaving) {
         await postToGas({ action: 'saveSaving', saving: savedSaving });
@@ -2767,6 +3079,10 @@
       document.getElementById('recFormType').value = 'Pengeluaran';
       document.getElementById('recFormAmount').value = '';
       document.getElementById('recFormDay').value = '1';
+      document.getElementById('recFormOwner').value = state.settings.pengisi_aktif || 'Ayah';
+      document.getElementById('recFormMode').value = 'Manual';
+      document.getElementById('recFormRemind').value = '3';
+      document.getElementById('recFormStatus').value = 'Aktif';
       document.getElementById('recFormNote').value = '';
       populateRecurringCategories('Pengeluaran', '');
       populateWalletSelect(document.getElementById('recFormWallet'), getDefaultWalletId(state.settings.pengisi_aktif || 'Ayah'));
@@ -2802,6 +3118,10 @@
         populateRecurringCategories(r.jenis, r.kategori);
         document.getElementById('recFormAmount').value = r.nominal;
         document.getElementById('recFormDay').value = r.tanggal_jatuh_tempo;
+        document.getElementById('recFormOwner').value = r.pengisi || 'Ayah';
+        document.getElementById('recFormMode').value = r.mode || 'Manual';
+        document.getElementById('recFormRemind').value = String(r.remind_days !== undefined ? r.remind_days : 3);
+        document.getElementById('recFormStatus').value = r.aktif === false ? 'Jeda' : 'Aktif';
         document.getElementById('recFormNote').value = r.catatan || '';
         populateWalletSelect(document.getElementById('recFormWallet'), r.akun_id);
         openModal('modalRecurringForm');
@@ -2825,9 +3145,12 @@
       const jenis = document.getElementById('recFormType').value;
       const kategori = document.getElementById('recFormCat').value || 'Lainnya';
       const nominal = Number(document.getElementById('recFormAmount').value) || 0;
-      const tanggal_jatuh_tempo = Math.min(28, Math.max(1, Number(document.getElementById('recFormDay').value) || 1));
+      const tanggal_jatuh_tempo = Math.min(31, Math.max(1, Number(document.getElementById('recFormDay').value) || 1));
       const akun_id = document.getElementById('recFormWallet').value;
-      const pengisi = state.settings.pengisi_aktif || 'Ayah';
+      const pengisi = document.getElementById('recFormOwner').value;
+      const mode = document.getElementById('recFormMode').value;
+      const remind_days = Number(document.getElementById('recFormRemind').value);
+      const aktif = document.getElementById('recFormStatus').value !== 'Jeda';
       const catatan = document.getElementById('recFormNote').value.trim();
 
       if (!nama || nominal <= 0) {
@@ -2840,7 +3163,7 @@
         const idx = state.recurring.findIndex((r) => r.id === editingRecurringId);
         if (idx !== -1) {
           state.recurring[idx] = Object.assign({}, state.recurring[idx], {
-            nama, jenis, kategori, nominal, tanggal_jatuh_tempo, akun_id, pengisi, catatan
+            nama, jenis, kategori, nominal, tanggal_jatuh_tempo, akun_id, pengisi, mode, remind_days, aktif, catatan
           });
           savedRec = state.recurring[idx];
         }
@@ -2854,14 +3177,18 @@
           akun_id,
           pengisi,
           tanggal_jatuh_tempo,
-          aktif: true,
-          catatan
+          aktif,
+          catatan,
+          mode,
+          remind_days,
+          last_run_month: ''
         };
         state.recurring.push(savedRec);
       }
 
       saveState();
       closeModal();
+      processAutoDebits();
       renderAll();
       showToast('Transaksi rutin disimpan');
       if (getGasUrl() && savedRec) {
@@ -2976,13 +3303,17 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        swReg = reg;
+        checkAndSendDueNotifications();
+      }).catch(() => {});
     }
   }
 
   bindPinEvents();
   bindEvents();
   setupGestures();
+  processAutoDebits();
   renderAll();
   registerServiceWorker();
   autoFetchFromGas();

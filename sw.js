@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kas-kita-v3.3.0';
+const CACHE_NAME = 'kas-kita-v3.4.0';
 const STATIC_ASSETS = [
   './index.html',
   './styles.css',
@@ -47,5 +47,22 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (let i = 0; i < clientList.length; i++) {
+        const client = clientList[i];
+        if ('focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow('./index.html');
+      }
+    })
   );
 });
