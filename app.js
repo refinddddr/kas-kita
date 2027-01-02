@@ -17,6 +17,10 @@
   let payingDebtId = null;
   let editingSavingId = null;
   let editingRecurringId = null;
+  let selectedRekapCategory = null;
+  let pinInput = '';
+  let regSelectedRole = 'Ayah';
+  let isUnlocked = false;
 
   let sheetState = {
     mode: 'satuan',
@@ -47,6 +51,7 @@
           debts: Array.isArray(parsed.debts) ? parsed.debts : [],
           recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
           savings: Array.isArray(parsed.savings) ? parsed.savings : [],
+          members: Array.isArray(parsed.members) ? parsed.members : [],
           settings: Object.assign({}, APP_CONFIG.DEFAULT_SETTINGS, parsed.settings || {})
         };
       }
@@ -59,6 +64,7 @@
       debts: [],
       recurring: [],
       savings: [],
+      members: [],
       settings: structuredClone(APP_CONFIG.DEFAULT_SETTINGS)
     };
   }
@@ -219,12 +225,12 @@
   function applyThemeAndIdentity() {
     const theme = state.settings.tema === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', theme);
-    document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#1E222A' : '#EFF1F5');
+    document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0F172A' : '#F4F6F9');
 
     const themeSwitch = document.getElementById('btnToggleTheme');
     const themeText = document.getElementById('themeStatusText');
     themeSwitch.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
-    themeText.textContent = theme === 'dark' ? 'Mode Gelap (Dark Slate)' : 'Mode Terang (Soft Light)';
+    themeText.textContent = theme === 'dark' ? 'Mode Gelap (Dark Slate)' : 'Mode Terang (Clean Solid)';
 
     const isHidden = Boolean(state.settings.hide_nominal);
     document.getElementById('btnTogglePrivacy').setAttribute('aria-pressed', isHidden ? 'true' : 'false');
@@ -244,7 +250,7 @@
     const headerPill = document.getElementById('headerUserPill');
     headerPill.classList.toggle('user-pill--ayah', pengisi === 'Ayah');
     headerPill.classList.toggle('user-pill--bunda', pengisi === 'Bunda');
-    document.getElementById('headerUserLabel').textContent = pengisi;
+    document.getElementById('headerUserLabel').textContent = state.settings.active_member_name || pengisi;
 
     document.getElementById('btnSetAyah').classList.toggle('active', pengisi === 'Ayah');
     document.getElementById('btnSetBunda').classList.toggle('active', pengisi === 'Bunda');
@@ -541,40 +547,85 @@
       }).join('');
     }
 
-    const catEntries = Object.keys(catTotals)
-      .map((name) => ({ name, total: catTotals[name] }))
-      .sort((a, b) => b.total - a.total);
+    const expenseCats = state.categories.filter((c) => c.jenis === 'Pengeluaran');
+    const catEntryMap = new Map();
+    expenseCats.forEach((c) => {
+      catEntryMap.set(c.nama, {
+        name: c.nama,
+        spent: catTotals[c.nama] || 0,
+        budget: Number(c.budget_bulanan) || 0
+      });
+    });
+    Object.keys(catTotals).forEach((name) => {
+      if (!catEntryMap.has(name)) {
+        catEntryMap.set(name, {
+          name,
+          spent: catTotals[name] || 0,
+          budget: 0
+        });
+      }
+    });
 
+    const catEntries = Array.from(catEntryMap.values());
     const catListEl = document.getElementById('rekapCategoryList');
+    const catDetailEl = document.getElementById('rekapCategoryDetail');
+
     if (catEntries.length === 0) {
-      catListEl.innerHTML = '<div class="empty-state">Belum ada pengeluaran di bulan ini.</div>';
+      catListEl.innerHTML = '<div class="empty-state">Belum ada kategori anggaran pengeluaran.</div>';
+      catDetailEl.classList.add('hidden');
+      catDetailEl.innerHTML = '';
       return;
     }
 
     catListEl.innerHTML = catEntries.map((entry) => {
-      const catObj = state.categories.find((c) => c.nama === entry.name);
-      const budget = catObj ? Number(catObj.budget_bulanan) || 0 : 0;
-      const pct = budget > 0
-        ? Math.min(100, Math.round((entry.total / budget) * 100))
-        : (totalExp > 0 ? Math.round((entry.total / totalExp) * 100) : 0);
-      const subRight = budget > 0 ? 'Budget: ' + formatDisplayRp(budget) : pct + '% dari total';
+      const pct = entry.budget > 0
+        ? Math.round((entry.spent / entry.budget) * 100)
+        : (entry.spent > 0 ? 100 : 0);
+      const barWidth = Math.min(100, pct);
+      const status = pct >= 100 ? 'red' : (pct >= 75 ? 'orange' : 'green');
+      const isActive = selectedRekapCategory === entry.name;
 
       return `
-        <div class="cat-break-item" data-cat-name="${escapeHtml(entry.name)}">
+        <div class="cat-break-item ${isActive ? 'active' : ''}" data-cat-name="${escapeHtml(entry.name)}">
           <div class="cat-break-top">
             <span>${escapeHtml(entry.name)}</span>
-            <span>${formatDisplayRp(entry.total)}</span>
+            <span class="cat-pct-badge cat-pct-badge--${status}">${pct}%</span>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" style="width: ${pct}%;"></div>
-          </div>
-          <div class="cat-break-sub">
-            <span>Ketuk untuk lihat transaksi</span>
-            <span>${subRight}</span>
+          <div class="cat-bar-track">
+            <div class="cat-bar-fill cat-bar-fill--${status}" style="width: ${barWidth}%;"></div>
           </div>
         </div>
       `;
     }).join('');
+
+    const selectedEntry = selectedRekapCategory ? catEntryMap.get(selectedRekapCategory) : null;
+    if (selectedEntry) {
+      const sisa = selectedEntry.budget - selectedEntry.spent;
+      catDetailEl.classList.remove('hidden');
+      catDetailEl.innerHTML = `
+        <div class="rekap-cat-detail-head">
+          <span class="rekap-cat-detail-title">${escapeHtml(selectedEntry.name)}</span>
+          <button type="button" class="neu-chip" data-open-cat-tx="${escapeHtml(selectedEntry.name)}">Lihat Transaksi</button>
+        </div>
+        <div class="rekap-cat-detail-grid">
+          <div class="rekap-cat-metric">
+            <span class="rekap-cat-metric-label">Terpakai</span>
+            <span class="rekap-cat-metric-val">${formatDisplayRp(selectedEntry.spent)}</span>
+          </div>
+          <div class="rekap-cat-metric">
+            <span class="rekap-cat-metric-label">Rencana</span>
+            <span class="rekap-cat-metric-val">${formatDisplayRp(selectedEntry.budget)}</span>
+          </div>
+          <div class="rekap-cat-metric">
+            <span class="rekap-cat-metric-label">Sisa</span>
+            <span class="rekap-cat-metric-val ${sisa < 0 ? 'rekap-cat-metric-val--danger' : ''}">${formatDisplayRp(sisa)}</span>
+          </div>
+        </div>
+      `;
+    } else {
+      catDetailEl.classList.add('hidden');
+      catDetailEl.innerHTML = '';
+    }
   }
 
   function renderAkun() {
@@ -1047,6 +1098,9 @@
         if (Array.isArray(json.data.tabungan)) {
           state.savings = json.data.tabungan;
         }
+        if (Array.isArray(json.data.anggota)) {
+          state.members = json.data.anggota;
+        }
         saveState();
         renderAll();
       }
@@ -1347,22 +1401,6 @@
   }
 
   function setupTiltCard() {
-    const card = document.getElementById('tiltCard');
-    const handleMove = (clientX, clientY) => {
-      const rect = card.getBoundingClientRect();
-      const x = (clientX - rect.left) / rect.width - 0.5;
-      const y = (clientY - rect.top) / rect.height - 0.5;
-      const rotX = (-y * 10).toFixed(2);
-      const rotY = (x * 10).toFixed(2);
-      card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-    };
-    const reset = () => {
-      card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
-    };
-
-    card.addEventListener('pointermove', (e) => handleMove(e.clientX, e.clientY));
-    card.addEventListener('pointerleave', reset);
-    card.addEventListener('touchend', reset);
   }
 
   function setupGestures() {
@@ -1581,9 +1619,16 @@
         openTxDetailModal(txEl.dataset.txId);
         return;
       }
+      const openCatTxBtn = e.target.closest('[data-open-cat-tx]');
+      if (openCatTxBtn && openCatTxBtn.dataset.openCatTx) {
+        openCategoryTxModal(openCatTxBtn.dataset.openCatTx);
+        return;
+      }
       const catEl = e.target.closest('.cat-break-item');
       if (catEl && catEl.dataset.catName) {
-        openCategoryTxModal(catEl.dataset.catName);
+        const name = catEl.dataset.catName;
+        selectedRekapCategory = selectedRekapCategory === name ? null : name;
+        renderRekap();
       }
     });
 
@@ -2354,12 +2399,153 @@
     document.getElementById('btnSaveTransaction').addEventListener('click', saveTransactionFlow);
   }
 
+  function showPinView(viewId) {
+    ['pinPadView', 'pinRegisterView', 'pinGeneratedView'].forEach((id) => {
+      document.getElementById(id).classList.toggle('hidden', id !== viewId);
+    });
+  }
+
+  function updatePinDots() {
+    const dots = document.querySelectorAll('#pinDots .pin-dot');
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle('filled', idx < pinInput.length);
+    });
+  }
+
+  function generateUniquePin() {
+    const used = new Set(state.members.map((m) => String(m.pin).padStart(4, '0')));
+    for (let i = 0; i < 1000; i++) {
+      const candidate = String(Math.floor(1000 + Math.random() * 9000));
+      if (!used.has(candidate)) return candidate;
+    }
+    for (let n = 0; n < 10000; n++) {
+      const candidate = String(n).padStart(4, '0');
+      if (!used.has(candidate)) return candidate;
+    }
+    return '0000';
+  }
+
+  function unlockWithMember(member) {
+    isUnlocked = true;
+    state.settings.pengisi_aktif = member.role === 'Bunda' ? 'Bunda' : 'Ayah';
+    state.settings.active_member_name = member.nama || state.settings.pengisi_aktif;
+    saveState();
+    document.getElementById('pinLockScreen').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    renderAll();
+    showToast('Masuk sebagai ' + state.settings.active_member_name + ' (' + state.settings.pengisi_aktif + ')');
+  }
+
+  function handlePinKey(key) {
+    if (isUnlocked) return;
+    const errEl = document.getElementById('pinErrorMsg');
+    errEl.textContent = '';
+
+    if (key === 'clear') {
+      pinInput = '';
+      updatePinDots();
+      return;
+    }
+    if (key === 'back') {
+      pinInput = pinInput.slice(0, -1);
+      updatePinDots();
+      return;
+    }
+    if (pinInput.length >= 4) return;
+
+    pinInput += String(key);
+    updatePinDots();
+
+    if (pinInput.length === 4) {
+      const match = state.members.find((m) => String(m.pin).padStart(4, '0') === pinInput);
+      if (match) {
+        unlockWithMember(match);
+      } else {
+        const dotsEl = document.getElementById('pinDots');
+        dotsEl.classList.remove('shake');
+        void dotsEl.offsetWidth;
+        dotsEl.classList.add('shake');
+        errEl.textContent = state.members.length === 0
+          ? 'Belum ada anggota. Silakan daftar terlebih dahulu.'
+          : 'PIN salah atau tidak terdaftar';
+        setTimeout(() => {
+          pinInput = '';
+          updatePinDots();
+        }, 420);
+      }
+    }
+  }
+
+  function bindPinEvents() {
+    document.querySelectorAll('.pin-key[data-pin-key]').forEach((btn) => {
+      btn.addEventListener('click', () => handlePinKey(btn.dataset.pinKey));
+    });
+
+    document.getElementById('btnShowRegister').addEventListener('click', () => {
+      document.getElementById('regMemberName').value = '';
+      document.getElementById('regErrorMsg').textContent = '';
+      showPinView('pinRegisterView');
+    });
+
+    document.getElementById('btnBackToPin').addEventListener('click', () => {
+      pinInput = '';
+      updatePinDots();
+      document.getElementById('pinErrorMsg').textContent = '';
+      showPinView('pinPadView');
+    });
+
+    document.getElementById('regRoleGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      regSelectedRole = btn.dataset.regRole === 'Bunda' ? 'Bunda' : 'Ayah';
+      document.querySelectorAll('#regRoleGroup .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+    });
+
+    document.getElementById('btnSubmitRegister').addEventListener('click', async () => {
+      const nama = document.getElementById('regMemberName').value.trim();
+      const errEl = document.getElementById('regErrorMsg');
+      if (!nama) {
+        errEl.textContent = 'Nama anggota wajib diisi';
+        return;
+      }
+      errEl.textContent = '';
+      const pin = generateUniquePin();
+      const newMember = {
+        id: generateId('usr'),
+        nama,
+        role: regSelectedRole,
+        pin,
+        created_at: new Date().toISOString()
+      };
+      state.members.push(newMember);
+      saveState();
+
+      document.getElementById('genMemberLabel').textContent = nama + ' (' + regSelectedRole + ')';
+      document.getElementById('generatedPinCode').textContent = pin;
+      showPinView('pinGeneratedView');
+
+      if (getGasUrl()) {
+        await postToGas({ action: 'saveMember', member: newMember });
+      }
+    });
+
+    document.getElementById('btnDoneGeneratedPin').addEventListener('click', () => {
+      pinInput = '';
+      updatePinDots();
+      document.getElementById('pinErrorMsg').textContent = '';
+      showPinView('pinPadView');
+    });
+  }
+
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
 
+  bindPinEvents();
   bindEvents();
   setupTiltCard();
   setupGestures();

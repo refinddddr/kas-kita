@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#EFF1F5" id="metaThemeColor">
+  <meta name="theme-color" content="#F4F6F9" id="metaThemeColor">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Kas Kita</title>
@@ -13,7 +13,67 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div id="app" class="app-shell">
+  <section id="pinLockScreen" class="pin-lock-screen">
+    <div class="pin-lock-card">
+      <div id="pinPadView" class="pin-view">
+        <div class="pin-brand-badge">Kas Kita</div>
+        <h1 class="pin-title">Masukkan PIN 4 Digit</h1>
+        <p class="pin-subtitle">Masuk otomatis setelah digit ke-4 ditekan</p>
+        <div id="pinDots" class="pin-dots" aria-label="PIN 4 digit">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+        <div id="pinErrorMsg" class="pin-error-msg"></div>
+        <div class="pin-numpad">
+          <button type="button" class="pin-key" data-pin-key="1">1</button>
+          <button type="button" class="pin-key" data-pin-key="2">2</button>
+          <button type="button" class="pin-key" data-pin-key="3">3</button>
+          <button type="button" class="pin-key" data-pin-key="4">4</button>
+          <button type="button" class="pin-key" data-pin-key="5">5</button>
+          <button type="button" class="pin-key" data-pin-key="6">6</button>
+          <button type="button" class="pin-key" data-pin-key="7">7</button>
+          <button type="button" class="pin-key" data-pin-key="8">8</button>
+          <button type="button" class="pin-key" data-pin-key="9">9</button>
+          <button type="button" class="pin-key pin-key--muted" data-pin-key="clear">C</button>
+          <button type="button" class="pin-key" data-pin-key="0">0</button>
+          <button type="button" class="pin-key pin-key--muted" data-pin-key="back">&#9003;</button>
+        </div>
+        <button type="button" id="btnShowRegister" class="pin-switch-btn">Belum punya PIN? Daftar Anggota Baru</button>
+      </div>
+
+      <div id="pinRegisterView" class="pin-view hidden">
+        <div class="pin-brand-badge">Pendaftaran</div>
+        <h2 class="pin-title">Daftar Anggota Baru</h2>
+        <p class="pin-subtitle">PIN 4 digit unik akan dibuat otomatis</p>
+        <div class="form-group">
+          <label for="regMemberName" class="form-label">Nama Anggota</label>
+          <input type="text" id="regMemberName" class="neu-input" placeholder="Contoh: Budi / Siti" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role Keluarga</label>
+          <div id="regRoleGroup" class="segmented-control">
+            <button type="button" class="seg-btn seg-btn--ayah active" data-reg-role="Ayah">Ayah</button>
+            <button type="button" class="seg-btn seg-btn--bunda" data-reg-role="Bunda">Bunda</button>
+          </div>
+        </div>
+        <div id="regErrorMsg" class="pin-error-msg"></div>
+        <button type="button" id="btnSubmitRegister" class="neu-btn neu-btn--primary full-width-btn">Generate PIN &amp; Simpan</button>
+        <button type="button" id="btnBackToPin" class="pin-switch-btn">Kembali ke Layar PIN</button>
+      </div>
+
+      <div id="pinGeneratedView" class="pin-view hidden">
+        <div class="pin-brand-badge">PIN Berhasil Dibuat</div>
+        <h2 class="pin-title" id="genMemberLabel">Anggota Baru</h2>
+        <p class="pin-subtitle">Simpan PIN 4 digit ini untuk login otomatis</p>
+        <div id="generatedPinCode" class="generated-pin-box allow-select">0000</div>
+        <button type="button" id="btnDoneGeneratedPin" class="neu-btn neu-btn--primary full-width-btn">Kembali ke Layar PIN</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" class="app-shell hidden">
     <header id="stickyHeader" class="sticky-header">
       <div class="header-top-row">
         <div class="header-brand-wrap">
@@ -237,9 +297,10 @@
         </div>
 
         <div class="section-header-row">
-          <h2 class="section-title">Breakdown Per Kategori</h2>
+          <h2 class="section-title">Rekap Anggaran Per Kategori</h2>
         </div>
         <div id="rekapCategoryList" class="category-breakdown-list"></div>
+        <div id="rekapCategoryDetail" class="rekap-cat-detail hidden"></div>
 
         <button type="button" id="btnCopyWa" class="neu-btn neu-btn--primary full-width-btn">
           Salin Ringkasan WhatsApp
