@@ -21,9 +21,9 @@ const APP_CONFIG = {
     { id: 'cat-lain-in', nama: 'Pemasukan Lain', jenis: 'Pemasukan', ikon: 'plus-circle', budget_bulanan: 0, pemilik: 'Bersama' }
   ],
   DEFAULT_WALLETS: [
-    { id: 'dom-bca-ayah', nama_akun: 'BCA Ayah', pemilik: 'Ayah', jenis_akun: 'Bank', saldo_awal: 0, saldo_terakhir: 0, is_default: true, created_at: '2026-01-01T00:00:00.000Z' },
-    { id: 'dom-mandiri-bunda', nama_akun: 'Mandiri Bunda', pemilik: 'Bunda', jenis_akun: 'Bank', saldo_awal: 0, saldo_terakhir: 0, is_default: true, created_at: '2026-01-01T00:00:00.000Z' },
-    { id: 'dom-cash-bersama', nama_akun: 'Dompet Tunai', pemilik: 'Bersama', jenis_akun: 'Tunai', saldo_awal: 0, saldo_terakhir: 0, is_default: false, created_at: '2026-01-01T00:00:00.000Z' }
+    { id: 'dom-bca-ayah', nama_akun: 'BCA Ayah', pemilik: 'Ayah', jenis_akun: 'Bank', saldo_awal: 0, saldo_terakhir: 0, is_default: true, color: '#EA580C', created_at: '2026-01-01T00:00:00.000Z' },
+    { id: 'dom-mandiri-bunda', nama_akun: 'Mandiri Bunda', pemilik: 'Bunda', jenis_akun: 'Bank', saldo_awal: 0, saldo_terakhir: 0, is_default: true, color: '#16A34A', created_at: '2026-01-01T00:00:00.000Z' },
+    { id: 'dom-cash-bersama', nama_akun: 'Dompet Tunai', pemilik: 'Ayah', jenis_akun: 'Tunai', saldo_awal: 0, saldo_terakhir: 0, is_default: false, color: '#2563EB', created_at: '2026-01-01T00:00:00.000Z' }
   ],
   DEFAULT_SETTINGS: {
     budget_total: 7000000,

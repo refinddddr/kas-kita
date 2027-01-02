@@ -150,13 +150,14 @@
           <div class="wallet-carousel-wrap">
             <div class="wallet-carousel-header">
               <span class="section-title">Dompet &amp; Rekening</span>
-              <div id="carouselWalletFilter" class="carousel-filter-pills">
-                <button type="button" class="carousel-pill active" data-wallet-owner="Semua">Semua</button>
-                <button type="button" class="carousel-pill" data-wallet-owner="Ayah">Ayah</button>
-                <button type="button" class="carousel-pill" data-wallet-owner="Bunda">Bunda</button>
+              <div class="coverflow-arrows">
+                <button type="button" id="btnCarouselPrev" class="neu-icon-btn coverflow-arrow-btn" aria-label="Dompet Sebelumnya">&#9664;</button>
+                <button type="button" id="btnCarouselNext" class="neu-icon-btn coverflow-arrow-btn" aria-label="Dompet Berikutnya">&#9654;</button>
               </div>
             </div>
-            <div id="laporanWalletCarousel" class="laporan-wallet-carousel"></div>
+            <div id="coverflowStage" class="coverflow-stage">
+              <div id="laporanWalletCarousel" class="coverflow-track"></div>
+            </div>
             <div id="laporanWalletDots" class="carousel-dots"></div>
           </div>
 
@@ -664,6 +665,33 @@
 
     <div id="modalWalletForm" class="neu-modal hidden">
       <h3 id="walletFormTitle" class="modal-title">Tambah Rekening / Dompet</h3>
+      <div id="walletPreviewCard" class="laporan-wallet-card wallet-preview-card">
+        <div class="laporan-wallet-card-top">
+          <span class="laporan-wallet-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          </span>
+          <span id="walletPreviewOwner" class="laporan-wallet-owner">Ayah</span>
+        </div>
+        <div id="walletPreviewName" class="laporan-wallet-name">Nama Dompet</div>
+        <div id="walletPreviewSaldo" class="laporan-wallet-saldo">Rp 0</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Warna Kartu Dompet</label>
+        <div class="wallet-color-picker-row">
+          <div id="walletColorSwatches" class="wallet-color-swatches">
+            <button type="button" class="color-swatch active" data-color="#EA580C" style="background:#EA580C;" aria-label="Oranye"></button>
+            <button type="button" class="color-swatch" data-color="#16A34A" style="background:#16A34A;" aria-label="Hijau"></button>
+            <button type="button" class="color-swatch" data-color="#2563EB" style="background:#2563EB;" aria-label="Biru"></button>
+            <button type="button" class="color-swatch" data-color="#7C3AED" style="background:#7C3AED;" aria-label="Ungu"></button>
+            <button type="button" class="color-swatch" data-color="#DB2777" style="background:#DB2777;" aria-label="Pink"></button>
+            <button type="button" class="color-swatch" data-color="#0891B2" style="background:#0891B2;" aria-label="Cyan"></button>
+            <button type="button" class="color-swatch" data-color="#D97706" style="background:#D97706;" aria-label="Amber"></button>
+            <button type="button" class="color-swatch" data-color="#DC2626" style="background:#DC2626;" aria-label="Merah"></button>
+            <button type="button" class="color-swatch" data-color="#334155" style="background:#334155;" aria-label="Slate"></button>
+          </div>
+          <input type="color" id="walletFormColorPicker" class="custom-color-input" value="#EA580C" aria-label="Pilih warna kustom">
+        </div>
+      </div>
       <div class="form-group">
         <label for="walletFormName" class="form-label">Nama Rekening / Dompet</label>
         <input type="text" id="walletFormName" class="neu-input" placeholder="Contoh: BCA Ayah">

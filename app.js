@@ -25,7 +25,10 @@
   let selectedRekapCategory = null;
   let activeLaporanMode = 'ringkasan';
   let activeAnggaranPill = 'pagu';
-  let carouselWalletOwner = 'Semua';
+  let carouselActiveIndex = -1;
+  let carouselOwnerKey = '';
+  let autoDebitPulseWalletId = '';
+  let selectedWalletColor = '#EA580C';
   let riwayatRoleFilter = 'Semua';
   let riwayatCatFilter = 'Semua';
   let riwayatFilterOpen = false;
@@ -485,43 +488,114 @@
     barEl.className = 'cat-bar-fill cat-bar-fill--' + status;
   }
 
-  function renderLaporanWalletCarousel() {
-    document.querySelectorAll('#carouselWalletFilter .carousel-pill').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.walletOwner === carouselWalletOwner);
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '').replace('#', '');
+    if (clean.length !== 6) return 'rgba(234, 88, 12, ' + alpha + ')';
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return 'rgba(' + r + ', ' + g + ', ' + b + ', ' + alpha + ')';
+  }
+
+  function getWalletColor(w) {
+    if (w && /^#[0-9A-Fa-f]{6}$/.test(String(w.color || ''))) {
+      return String(w.color);
+    }
+    return w && w.pemilik === 'Bunda' ? '#16A34A' : '#EA580C';
+  }
+
+  function getGlassGradientStyle(hex) {
+    return 'linear-gradient(135deg, ' + hexToRgba(hex, 0.9) + ', ' + hexToRgba(hex, 0.68) + ')';
+  }
+
+  function applyCoverflowTransforms(dragDeltaPx) {
+    const track = document.getElementById('laporanWalletCarousel');
+    if (!track) return;
+    const cards = Array.from(track.querySelectorAll('.laporan-wallet-card'));
+    if (cards.length === 0) return;
+
+    const shiftRatio = (Number(dragDeltaPx) || 0) / 160;
+    cards.forEach((card, i) => {
+      const offset = (i - carouselActiveIndex) + shiftRatio;
+      const abs = Math.abs(offset);
+      const tx = (offset * 175).toFixed(1);
+      const tz = (-abs * 110).toFixed(1);
+      const scale = Math.max(0.76, 1 - abs * 0.14).toFixed(3);
+      const rotY = Math.max(-34, Math.min(34, -offset * 22)).toFixed(1);
+      const opacity = Math.max(0.35, 1 - abs * 0.3).toFixed(2);
+      const blur = abs > 0.25 ? Math.min(2.5, abs * 1.1).toFixed(2) : 0;
+      const zIndex = 20 - Math.round(abs * 5);
+
+      card.style.transform = `translate(-50%, -50%) translateX(${tx}px) translateZ(${tz}px) scale(${scale}) rotateY(${rotY}deg)`;
+      card.style.opacity = opacity;
+      card.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+      card.style.zIndex = String(zIndex);
     });
 
-    const filteredWallets = carouselWalletOwner === 'Semua'
-      ? state.wallets
-      : state.wallets.filter((w) => w.pemilik === carouselWalletOwner);
+    document.querySelectorAll('#laporanWalletDots .carousel-dot').forEach((dot, idx) => {
+      dot.classList.toggle('active', idx === carouselActiveIndex);
+    });
+    const prevBtn = document.getElementById('btnCarouselPrev');
+    const nextBtn = document.getElementById('btnCarouselNext');
+    if (prevBtn) prevBtn.disabled = carouselActiveIndex <= 0;
+    if (nextBtn) nextBtn.disabled = carouselActiveIndex >= cards.length - 1;
+  }
+
+  function renderLaporanWalletCarousel() {
+    const activeRole = state.settings.pengisi_aktif === 'Bunda' ? 'Bunda' : 'Ayah';
+    const userWallets = state.wallets.filter((w) => w.pemilik === activeRole);
+
+    if (carouselOwnerKey !== activeRole || carouselActiveIndex < 0 || carouselActiveIndex >= userWallets.length) {
+      carouselActiveIndex = Math.floor(userWallets.length / 2);
+      carouselOwnerKey = activeRole;
+    }
+
+    if (autoDebitPulseWalletId) {
+      const pulseIdx = userWallets.findIndex((w) => w.id === autoDebitPulseWalletId);
+      if (pulseIdx !== -1) carouselActiveIndex = pulseIdx;
+    }
 
     const carousel = document.getElementById('laporanWalletCarousel');
     const dotsEl = document.getElementById('laporanWalletDots');
-    if (filteredWallets.length === 0) {
-      carousel.innerHTML = '<div class="empty-state" style="width:100%;">Tidak ada dompet untuk filter ini.</div>';
+    if (userWallets.length === 0) {
+      carousel.innerHTML = '<div class="empty-state" style="width:100%;">Belum ada dompet milik ' + escapeHtml(activeRole) + '.</div>';
       dotsEl.innerHTML = '';
       return;
     }
-    carousel.innerHTML = filteredWallets.map((w) => {
-      const ownerCls = w.pemilik === 'Bunda'
-        ? 'laporan-wallet-card--bunda'
-        : (w.pemilik === 'Ayah' ? 'laporan-wallet-card--ayah' : '');
+
+    carousel.innerHTML = userWallets.map((w, idx) => {
+      const color = getWalletColor(w);
+      const pulseCls = w.id === autoDebitPulseWalletId ? 'pulse-highlight' : '';
       return `
-        <div class="laporan-wallet-card ${ownerCls}">
+        <div class="laporan-wallet-card ${pulseCls}" data-card-idx="${idx}" style="background: ${getGlassGradientStyle(color)};">
           <div class="laporan-wallet-card-top">
             <span class="laporan-wallet-chip">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
             </span>
-            <span class="laporan-wallet-owner">${escapeHtml(w.pemilik)}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="laporan-wallet-owner">${escapeHtml(w.pemilik)}</span>
+              <button type="button" class="wallet-card-edit-btn" data-edit-wallet-id="${escapeHtml(w.id)}" aria-label="Edit Warna Dompet">&#9998;</button>
+            </div>
           </div>
           <div class="laporan-wallet-name">${escapeHtml(w.nama_akun)}</div>
           <div class="laporan-wallet-saldo">${formatDisplayRp(w.saldo_terakhir)}</div>
         </div>
       `;
     }).join('');
-    carousel.scrollLeft = 0;
-    dotsEl.innerHTML = filteredWallets.map((_, idx) => `
-      <button type="button" class="carousel-dot ${idx === 0 ? 'active' : ''}" data-slide-idx="${idx}" aria-label="Dompet ${idx + 1}"></button>
+
+    dotsEl.innerHTML = userWallets.map((_, idx) => `
+      <button type="button" class="carousel-dot ${idx === carouselActiveIndex ? 'active' : ''}" data-slide-idx="${idx}" aria-label="Dompet ${idx + 1}"></button>
     `).join('');
+
+    applyCoverflowTransforms(0);
+    if (autoDebitPulseWalletId) {
+      setTimeout(() => {
+        autoDebitPulseWalletId = '';
+        document.querySelectorAll('.laporan-wallet-card.pulse-highlight').forEach((el) => {
+          el.classList.remove('pulse-highlight');
+        });
+      }, 2400);
+    }
   }
 
   function renderLaporanRingkasan() {
@@ -1536,6 +1610,7 @@
       newTxs.push(tx);
       r.last_run_month = curMonthKey;
       updatedRecs.push(r);
+      autoDebitPulseWalletId = akunId;
     });
 
     if (newTxs.length > 0 || updatedRecs.length > 0) {
@@ -2155,6 +2230,8 @@
       if (role) {
         isUnlocked = true;
         state.settings.pengisi_aktif = role;
+        carouselOwnerKey = '';
+        carouselActiveIndex = -1;
         saveState();
         document.getElementById('pinLockScreen').classList.add('hidden');
         document.getElementById('app').classList.remove('hidden');
@@ -2178,6 +2255,92 @@
     document.querySelectorAll('.pin-key[data-pin-key]').forEach((btn) => {
       btn.addEventListener('click', () => handlePinKey(btn.dataset.pinKey));
     });
+  }
+
+  function updateWalletPreview() {
+    const previewCard = document.getElementById('walletPreviewCard');
+    if (!previewCard) return;
+    const name = document.getElementById('walletFormName').value.trim() || 'Nama Dompet';
+    const owner = document.getElementById('walletFormOwner').value || 'Ayah';
+    const initial = Number(document.getElementById('walletFormInitial').value) || 0;
+    let displaySaldo = initial;
+    if (editingWalletId) {
+      const existing = state.wallets.find((w) => w.id === editingWalletId);
+      if (existing) displaySaldo = existing.saldo_terakhir;
+    }
+    previewCard.style.background = getGlassGradientStyle(selectedWalletColor);
+    document.getElementById('walletPreviewName').textContent = name;
+    document.getElementById('walletPreviewOwner').textContent = owner;
+    document.getElementById('walletPreviewSaldo').textContent = formatDisplayRp(displaySaldo);
+    document.getElementById('walletFormColorPicker').value = selectedWalletColor;
+    document.querySelectorAll('#walletColorSwatches .color-swatch').forEach((sw) => {
+      sw.classList.toggle('active', sw.dataset.color.toLowerCase() === selectedWalletColor.toLowerCase());
+    });
+  }
+
+  function openEditWalletModal(walletId) {
+    const w = state.wallets.find((item) => item.id === walletId);
+    if (!w) return;
+    editingWalletId = w.id;
+    document.getElementById('walletFormTitle').textContent = 'Edit Rekening / Dompet';
+    document.getElementById('walletFormName').value = w.nama_akun;
+    document.getElementById('walletFormOwner').value = w.pemilik;
+    document.getElementById('walletFormType').value = w.jenis_akun;
+    document.getElementById('walletFormInitial').value = w.saldo_awal || 0;
+    document.getElementById('walletFormDefault').checked = Boolean(w.is_default);
+    selectedWalletColor = getWalletColor(w);
+    updateWalletPreview();
+    openModal('modalWalletForm');
+  }
+
+  function setupCoverflowEvents() {
+    const stage = document.getElementById('coverflowStage');
+    const track = document.getElementById('laporanWalletCarousel');
+    if (!stage || !track) return;
+
+    let dragging = false;
+    let startX = 0;
+    let lastDelta = 0;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.wallet-card-edit-btn')) return;
+      dragging = true;
+      startX = e.clientX;
+      lastDelta = 0;
+      track.classList.add('is-dragging');
+      if (stage.setPointerCapture) {
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      lastDelta = e.clientX - startX;
+      applyCoverflowTransforms(lastDelta);
+    });
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('is-dragging');
+      const cards = track.querySelectorAll('.laporan-wallet-card');
+      if (cards.length > 0) {
+        if (lastDelta < -42 && carouselActiveIndex < cards.length - 1) {
+          carouselActiveIndex += 1;
+        } else if (lastDelta > 42 && carouselActiveIndex > 0) {
+          carouselActiveIndex -= 1;
+        } else if (Math.abs(lastDelta) < 8 && e && e.target) {
+          const cardEl = e.target.closest('.laporan-wallet-card');
+          if (cardEl && cardEl.dataset.cardIdx !== undefined) {
+            carouselActiveIndex = Number(cardEl.dataset.cardIdx);
+          }
+        }
+      }
+      applyCoverflowTransforms(0);
+    };
+
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
   }
 
   function bindEvents() {
@@ -2253,33 +2416,26 @@
       renderLaporan();
     });
 
-    document.getElementById('carouselWalletFilter').addEventListener('click', (e) => {
-      const btn = e.target.closest('.carousel-pill');
-      if (!btn) return;
-      carouselWalletOwner = btn.dataset.walletOwner || 'Semua';
-      renderLaporanWalletCarousel();
+    document.getElementById('btnCarouselPrev').addEventListener('click', () => {
+      if (carouselActiveIndex > 0) {
+        carouselActiveIndex -= 1;
+        applyCoverflowTransforms(0);
+      }
     });
 
-    document.getElementById('laporanWalletCarousel').addEventListener('scroll', (e) => {
-      const el = e.currentTarget;
-      const cards = el.querySelectorAll('.laporan-wallet-card');
-      if (cards.length === 0) return;
-      const stepWidth = cards[0].offsetWidth + 12;
-      const activeIdx = Math.min(cards.length - 1, Math.max(0, Math.round(el.scrollLeft / stepWidth)));
-      document.querySelectorAll('#laporanWalletDots .carousel-dot').forEach((dot, idx) => {
-        dot.classList.toggle('active', idx === activeIdx);
-      });
-    }, { passive: true });
+    document.getElementById('btnCarouselNext').addEventListener('click', () => {
+      const count = document.querySelectorAll('#laporanWalletCarousel .laporan-wallet-card').length;
+      if (carouselActiveIndex < count - 1) {
+        carouselActiveIndex += 1;
+        applyCoverflowTransforms(0);
+      }
+    });
 
     document.getElementById('laporanWalletDots').addEventListener('click', (e) => {
       const dot = e.target.closest('.carousel-dot');
       if (!dot) return;
-      const idx = Number(dot.dataset.slideIdx) || 0;
-      const carousel = document.getElementById('laporanWalletCarousel');
-      const cards = carousel.querySelectorAll('.laporan-wallet-card');
-      if (cards[idx]) {
-        carousel.scrollTo({ left: idx * (cards[0].offsetWidth + 12), behavior: 'smooth' });
-      }
+      carouselActiveIndex = Number(dot.dataset.slideIdx) || 0;
+      applyCoverflowTransforms(0);
     });
 
     document.getElementById('riwayatSearchInput').addEventListener('input', renderLaporanRiwayat);
@@ -2320,6 +2476,12 @@
     });
 
     document.addEventListener('click', (e) => {
+      const editWalletQuick = e.target.closest('.wallet-card-edit-btn');
+      if (editWalletQuick && editWalletQuick.dataset.editWalletId) {
+        e.stopPropagation();
+        openEditWalletModal(editWalletQuick.dataset.editWalletId);
+        return;
+      }
       const payDueBtn = e.target.closest('.btn-pay-due-rec');
       if (payDueBtn && payDueBtn.dataset.payRecId) {
         recordSingleRecurring(payDueBtn.dataset.payRecId);
@@ -2605,14 +2767,33 @@
 
     document.getElementById('btnAddWallet').addEventListener('click', () => {
       editingWalletId = null;
+      const activeRole = state.settings.pengisi_aktif === 'Bunda' ? 'Bunda' : 'Ayah';
       document.getElementById('walletFormTitle').textContent = 'Tambah Rekening / Dompet';
       document.getElementById('walletFormName').value = '';
-      document.getElementById('walletFormOwner').value = state.settings.pengisi_aktif || 'Ayah';
+      document.getElementById('walletFormOwner').value = activeRole;
       document.getElementById('walletFormType').value = 'Bank';
       document.getElementById('walletFormInitial').value = '0';
       document.getElementById('walletFormDefault').checked = false;
+      selectedWalletColor = activeRole === 'Bunda' ? '#16A34A' : '#EA580C';
+      updateWalletPreview();
       openModal('modalWalletForm');
     });
+
+    document.getElementById('walletColorSwatches').addEventListener('click', (e) => {
+      const sw = e.target.closest('.color-swatch');
+      if (!sw) return;
+      selectedWalletColor = sw.dataset.color;
+      updateWalletPreview();
+    });
+
+    document.getElementById('walletFormColorPicker').addEventListener('input', (e) => {
+      selectedWalletColor = e.target.value;
+      updateWalletPreview();
+    });
+
+    document.getElementById('walletFormName').addEventListener('input', updateWalletPreview);
+    document.getElementById('walletFormOwner').addEventListener('change', updateWalletPreview);
+    document.getElementById('walletFormInitial').addEventListener('input', updateWalletPreview);
 
     document.getElementById('akunWalletList').addEventListener('click', async (e) => {
       const recBtn = e.target.closest('.btn-reconcile-wallet');
@@ -2629,16 +2810,7 @@
       }
       const editBtn = e.target.closest('.btn-edit-wallet');
       if (editBtn) {
-        const w = state.wallets.find((item) => item.id === editBtn.dataset.walletId);
-        if (!w) return;
-        editingWalletId = w.id;
-        document.getElementById('walletFormTitle').textContent = 'Edit Rekening / Dompet';
-        document.getElementById('walletFormName').value = w.nama_akun;
-        document.getElementById('walletFormOwner').value = w.pemilik;
-        document.getElementById('walletFormType').value = w.jenis_akun;
-        document.getElementById('walletFormInitial').value = w.saldo_awal || 0;
-        document.getElementById('walletFormDefault').checked = Boolean(w.is_default);
-        openModal('modalWalletForm');
+        openEditWalletModal(editBtn.dataset.walletId);
         return;
       }
       const delBtn = e.target.closest('.btn-del-wallet');
@@ -2681,7 +2853,7 @@
         const idx = state.wallets.findIndex((w) => w.id === editingWalletId);
         if (idx !== -1) {
           state.wallets[idx] = Object.assign({}, state.wallets[idx], {
-            nama_akun, pemilik, jenis_akun, saldo_awal, is_default
+            nama_akun, pemilik, jenis_akun, saldo_awal, is_default, color: selectedWalletColor
           });
           savedWallet = state.wallets[idx];
         }
@@ -2694,6 +2866,7 @@
           saldo_awal,
           saldo_terakhir: saldo_awal,
           is_default,
+          color: selectedWalletColor,
           created_at: new Date().toISOString()
         };
         state.wallets.push(savedWallet);
@@ -3313,6 +3486,7 @@
   bindPinEvents();
   bindEvents();
   setupGestures();
+  setupCoverflowEvents();
   processAutoDebits();
   renderAll();
   registerServiceWorker();
