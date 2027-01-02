@@ -15,60 +15,29 @@
 <body>
   <section id="pinLockScreen" class="pin-lock-screen">
     <div class="pin-lock-card">
-      <div id="pinPadView" class="pin-view">
-        <div class="pin-brand-badge">Kas Kita</div>
-        <h1 class="pin-title">Masukkan PIN 4 Digit</h1>
-        <p class="pin-subtitle">Masuk otomatis setelah digit ke-4 ditekan</p>
-        <div id="pinDots" class="pin-dots" aria-label="PIN 4 digit">
-          <span class="pin-dot"></span>
-          <span class="pin-dot"></span>
-          <span class="pin-dot"></span>
-          <span class="pin-dot"></span>
-        </div>
-        <div id="pinErrorMsg" class="pin-error-msg"></div>
-        <div class="pin-numpad">
-          <button type="button" class="pin-key" data-pin-key="1">1</button>
-          <button type="button" class="pin-key" data-pin-key="2">2</button>
-          <button type="button" class="pin-key" data-pin-key="3">3</button>
-          <button type="button" class="pin-key" data-pin-key="4">4</button>
-          <button type="button" class="pin-key" data-pin-key="5">5</button>
-          <button type="button" class="pin-key" data-pin-key="6">6</button>
-          <button type="button" class="pin-key" data-pin-key="7">7</button>
-          <button type="button" class="pin-key" data-pin-key="8">8</button>
-          <button type="button" class="pin-key" data-pin-key="9">9</button>
-          <button type="button" class="pin-key pin-key--muted" data-pin-key="clear">C</button>
-          <button type="button" class="pin-key" data-pin-key="0">0</button>
-          <button type="button" class="pin-key pin-key--muted" data-pin-key="back">&#9003;</button>
-        </div>
-        <button type="button" id="btnShowRegister" class="pin-switch-btn">Belum punya PIN? Daftar Anggota Baru</button>
+      <div class="pin-brand-badge">Kas Kita</div>
+      <h1 class="pin-title">Masukkan PIN 4 Digit</h1>
+      <p class="pin-subtitle">Masuk otomatis setelah digit ke-4 ditekan</p>
+      <div id="pinDots" class="pin-dots" aria-label="PIN 4 digit">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
       </div>
-
-      <div id="pinRegisterView" class="pin-view hidden">
-        <div class="pin-brand-badge">Pendaftaran</div>
-        <h2 class="pin-title">Daftar Anggota Baru</h2>
-        <p class="pin-subtitle">PIN 4 digit unik akan dibuat otomatis</p>
-        <div class="form-group">
-          <label for="regMemberName" class="form-label">Nama Anggota</label>
-          <input type="text" id="regMemberName" class="neu-input" placeholder="Contoh: Budi / Siti" autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Role Keluarga</label>
-          <div id="regRoleGroup" class="segmented-control">
-            <button type="button" class="seg-btn seg-btn--ayah active" data-reg-role="Ayah">Ayah</button>
-            <button type="button" class="seg-btn seg-btn--bunda" data-reg-role="Bunda">Bunda</button>
-          </div>
-        </div>
-        <div id="regErrorMsg" class="pin-error-msg"></div>
-        <button type="button" id="btnSubmitRegister" class="neu-btn neu-btn--primary full-width-btn">Generate PIN &amp; Simpan</button>
-        <button type="button" id="btnBackToPin" class="pin-switch-btn">Kembali ke Layar PIN</button>
-      </div>
-
-      <div id="pinGeneratedView" class="pin-view hidden">
-        <div class="pin-brand-badge">PIN Berhasil Dibuat</div>
-        <h2 class="pin-title" id="genMemberLabel">Anggota Baru</h2>
-        <p class="pin-subtitle">Simpan PIN 4 digit ini untuk login otomatis</p>
-        <div id="generatedPinCode" class="generated-pin-box allow-select">0000</div>
-        <button type="button" id="btnDoneGeneratedPin" class="neu-btn neu-btn--primary full-width-btn">Kembali ke Layar PIN</button>
+      <div id="pinErrorMsg" class="pin-error-msg"></div>
+      <div class="pin-numpad">
+        <button type="button" class="pin-key" data-pin-key="1">1</button>
+        <button type="button" class="pin-key" data-pin-key="2">2</button>
+        <button type="button" class="pin-key" data-pin-key="3">3</button>
+        <button type="button" class="pin-key" data-pin-key="4">4</button>
+        <button type="button" class="pin-key" data-pin-key="5">5</button>
+        <button type="button" class="pin-key" data-pin-key="6">6</button>
+        <button type="button" class="pin-key" data-pin-key="7">7</button>
+        <button type="button" class="pin-key" data-pin-key="8">8</button>
+        <button type="button" class="pin-key" data-pin-key="9">9</button>
+        <button type="button" class="pin-key pin-key--muted" data-pin-key="clear">C</button>
+        <button type="button" class="pin-key" data-pin-key="0">0</button>
+        <button type="button" class="pin-key pin-key--muted" data-pin-key="back">&#9003;</button>
       </div>
     </div>
   </section>
@@ -92,84 +61,62 @@
         </div>
       </div>
       <div class="header-bottom-row">
-        <span id="headerActiveTabName" class="active-tab-title">Home</span>
+        <span id="headerActiveTabName" class="active-tab-title">Beranda</span>
       </div>
     </header>
 
     <main id="mainContent" class="main-content">
-      <section id="tab-home" class="tab-panel active" data-tab="Home">
+      <section id="tab-beranda" class="tab-panel active" data-tab="Beranda">
         <div class="month-picker-bar">
           <button type="button" class="neu-icon-btn month-prev-btn" aria-label="Bulan Sebelumnya">&#9664;</button>
           <button type="button" id="homeMonthTrigger" class="neu-pill-btn month-label-btn">Desember 2026</button>
           <button type="button" class="neu-icon-btn month-next-btn" aria-label="Bulan Berikutnya">&#9654;</button>
         </div>
 
-        <div id="tiltCard" class="neu-card tilt-card">
-          <div class="tilt-card-inner">
-            <div class="card-top-meta">
-              <span class="card-eyebrow">Pengeluaran Bulan Ini</span>
-              <span id="homeBudgetPercent" class="budget-pct-badge">0%</span>
+        <div class="neu-card">
+          <div class="card-top-meta">
+            <span class="card-eyebrow">Total Saldo Gabungan</span>
+            <span id="homeBudgetPercent" class="budget-pct-badge">0%</span>
+          </div>
+          <div id="homeTotalSaldo" class="card-main-amount">Rp 0</div>
+          <div class="progress-track">
+            <div id="homeBudgetBar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="progress-caption">
+            <span id="homeBudgetUsedText">Terpakai Rp 0</span>
+            <span id="homeBudgetLimitText">Rencana Rp 0</span>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-inset-box">
+              <span class="stat-label">Pemasukan Bulan Ini</span>
+              <span id="homeTotalIncome" class="stat-value stat-value--income">Rp 0</span>
             </div>
-            <div id="homeTotalExpense" class="card-main-amount">Rp 0</div>
-
-            <div class="progress-track">
-              <div id="homeBudgetBar" class="progress-fill" style="width: 0%;"></div>
-            </div>
-            <div class="progress-caption">
-              <span id="homeBudgetUsedText">Terpakai Rp 0</span>
-              <span id="homeBudgetLimitText">Budget Rp 0</span>
-            </div>
-
-            <div class="card-stats-grid">
-              <div class="stat-inset-box">
-                <span class="stat-label">Pemasukan</span>
-                <span id="homeTotalIncome" class="stat-value stat-value--income">Rp 0</span>
-              </div>
-              <div class="stat-inset-box">
-                <span class="stat-label">Arus Kas (Cash Flow)</span>
-                <span id="homeNetBalance" class="stat-value">Rp 0</span>
-              </div>
+            <div class="stat-inset-box">
+              <span class="stat-label">Pengeluaran Bulan Ini</span>
+              <span id="homeTotalExpense" class="stat-value stat-value--expense">Rp 0</span>
             </div>
           </div>
         </div>
 
-        <div class="neu-card wealth-summary-card">
-          <div class="wealth-top-grid">
-            <div class="stat-inset-box">
-              <span class="stat-label">Total Simpanan Keluarga</span>
-              <span id="homeTotalSavings" class="stat-value">Rp 0</span>
-            </div>
-            <div class="stat-inset-box">
-              <span class="stat-label">Kekayaan Bersih</span>
-              <span id="homeNetWorth" class="stat-value">Rp 0</span>
-            </div>
-          </div>
+        <div class="neu-card">
           <div class="wealth-role-grid">
             <div class="wealth-role-box wealth-role-box--ayah">
               <span class="stat-label">Ayah</span>
-              <span id="homeAyahSavings" class="stat-value stat-value--ayah">Rp 0</span>
+              <span id="homeAyahExpense" class="stat-value stat-value--ayah">Rp 0</span>
             </div>
             <div class="wealth-role-box wealth-role-box--bunda">
               <span class="stat-label">Bunda</span>
-              <span id="homeBundaSavings" class="stat-value stat-value--bunda">Rp 0</span>
+              <span id="homeBundaExpense" class="stat-value stat-value--bunda">Rp 0</span>
             </div>
           </div>
-          <div id="homeDebtQuickSummary" class="debt-quick-strip hidden"></div>
         </div>
 
-        <div class="section-header-row">
-          <h2 class="section-title">Rekening &amp; Dompet</h2>
-          <button type="button" id="btnGoToWallets" class="text-action-btn">Kelola</button>
-        </div>
-        <div id="homeWalletCarousel" class="wallet-carousel"></div>
-
-        <div id="homeRecurringSection" class="neu-card home-recurring-card hidden">
+        <div id="homeDueRecurringCard" class="neu-card home-recurring-card hidden">
           <div class="section-header-row">
-            <h2 class="card-subtitle">Transaksi Rutin Bulan Ini</h2>
-            <span id="homeRecurringCount" class="budget-pct-badge">0 belum dicatat</span>
+            <h2 class="card-subtitle">Pengingat Tagihan Hari Ini</h2>
+            <span id="homeDueRecurringCount" class="budget-pct-badge">0 jatuh tempo</span>
           </div>
-          <div id="homeRecurringList" class="recurring-check-list"></div>
-          <button type="button" id="btnRecordRecurringHome" class="neu-btn neu-btn--primary full-width-btn">Catat Sekarang</button>
+          <div id="homeDueRecurringList" class="recurring-check-list"></div>
         </div>
 
         <div class="section-header-row">
@@ -179,135 +126,210 @@
         <div id="homeRecentList" class="tx-list"></div>
       </section>
 
-      <section id="tab-riwayat" class="tab-panel" data-tab="Riwayat">
+      <section id="tab-laporan" class="tab-panel" data-tab="Laporan">
         <div class="month-picker-bar">
           <button type="button" class="neu-icon-btn month-prev-btn" aria-label="Bulan Sebelumnya">&#9664;</button>
-          <button type="button" id="riwayatMonthTrigger" class="neu-pill-btn month-label-btn">Desember 2026</button>
+          <button type="button" id="laporanMonthTrigger" class="neu-pill-btn month-label-btn">Desember 2026</button>
           <button type="button" class="neu-icon-btn month-next-btn" aria-label="Bulan Berikutnya">&#9654;</button>
         </div>
 
-        <div class="search-box-wrap">
-          <input type="search" id="riwayatSearchInput" class="neu-input" placeholder="Cari item, toko, kategori, rekening...">
+        <div id="laporanModeToggle" class="segmented-control laporan-mode-toggle">
+          <button type="button" class="seg-btn active" data-laporan-mode="ringkasan">Ringkasan</button>
+          <button type="button" class="seg-btn" data-laporan-mode="riwayat">Riwayat</button>
         </div>
 
-        <div class="filter-row">
-          <div class="filter-group" id="riwayatTypeFilter">
-            <button type="button" class="neu-chip active" data-type="Semua">Semua</button>
-            <button type="button" class="neu-chip" data-type="Pengeluaran">Pengeluaran</button>
-            <button type="button" class="neu-chip" data-type="Pemasukan">Pemasukan</button>
-            <button type="button" class="neu-chip" data-type="Transfer">Transfer</button>
-            <button type="button" class="neu-chip" data-type="Lainnya">Hutang/Rekon</button>
+        <div id="laporanRingkasanView">
+          <div class="neu-card">
+            <h2 class="card-subtitle">Progres Penggunaan Anggaran</h2>
+            <div class="budget-bars-stack">
+              <div class="budget-bar-block">
+                <div class="budget-bar-head">
+                  <span>Total Penggunaan Anggaran</span>
+                  <span id="repTotalPct" class="cat-pct-badge cat-pct-badge--green">0%</span>
+                </div>
+                <div class="cat-bar-track">
+                  <div id="repTotalBar" class="cat-bar-fill cat-bar-fill--green" style="width: 0%;"></div>
+                </div>
+                <div class="budget-bar-meta">
+                  <span id="repTotalSpent">Terpakai: Rp 0</span>
+                  <span id="repTotalPlan">Rencana: Rp 0</span>
+                </div>
+              </div>
+
+              <div class="budget-bar-block">
+                <div class="budget-bar-head">
+                  <span>Anggaran Ayah</span>
+                  <span id="repAyahPct" class="cat-pct-badge cat-pct-badge--green">0%</span>
+                </div>
+                <div class="cat-bar-track">
+                  <div id="repAyahBar" class="cat-bar-fill cat-bar-fill--green" style="width: 0%;"></div>
+                </div>
+                <div class="budget-bar-meta">
+                  <span id="repAyahSpent">Terpakai: Rp 0</span>
+                  <span id="repAyahPlan">Rencana: Rp 0</span>
+                </div>
+              </div>
+
+              <div class="budget-bar-block">
+                <div class="budget-bar-head">
+                  <span>Anggaran Bunda</span>
+                  <span id="repBundaPct" class="cat-pct-badge cat-pct-badge--green">0%</span>
+                </div>
+                <div class="cat-bar-track">
+                  <div id="repBundaBar" class="cat-bar-fill cat-bar-fill--green" style="width: 0%;"></div>
+                </div>
+                <div class="budget-bar-meta">
+                  <span id="repBundaSpent">Terpakai: Rp 0</span>
+                  <span id="repBundaPlan">Rencana: Rp 0</span>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="filter-row">
-          <div class="filter-group" id="riwayatUserFilter">
-            <button type="button" class="neu-chip active" data-user="Semua">Semua Pengisi</button>
-            <button type="button" class="neu-chip chip-ayah" data-user="Ayah">Ayah</button>
-            <button type="button" class="neu-chip chip-bunda" data-user="Bunda">Bunda</button>
+          <div class="section-header-row">
+            <h2 class="section-title">Penggunaan per Kategori</h2>
           </div>
+          <div id="rekapCategoryList" class="category-breakdown-list"></div>
+
+          <button type="button" id="btnCopyWa" class="neu-btn neu-btn--primary full-width-btn">
+            Salin Ringkasan WhatsApp
+          </button>
         </div>
 
-        <div id="riwayatCountLabel" class="list-meta-label">0 transaksi</div>
-        <div id="riwayatList" class="tx-list"></div>
+        <div id="laporanRiwayatView" class="hidden">
+          <div class="search-box-wrap">
+            <input type="search" id="riwayatSearchInput" class="neu-input" placeholder="Cari item, toko, kategori, rekening...">
+          </div>
+
+          <div class="filter-row">
+            <div class="filter-group" id="riwayatTypeFilter">
+              <button type="button" class="neu-chip active" data-type="Semua">Semua</button>
+              <button type="button" class="neu-chip" data-type="Pengeluaran">Pengeluaran</button>
+              <button type="button" class="neu-chip" data-type="Pemasukan">Pemasukan</button>
+              <button type="button" class="neu-chip" data-type="Transfer">Transfer</button>
+              <button type="button" class="neu-chip" data-type="Lainnya">Hutang/Rekon</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <select id="riwayatWalletFilter" class="neu-input">
+              <option value="Semua">Semua Dompet / Rekening</option>
+            </select>
+          </div>
+
+          <div id="riwayatCountLabel" class="list-meta-label">0 transaksi</div>
+          <div id="riwayatList" class="tx-list"></div>
+        </div>
       </section>
 
-      <section id="tab-rekap" class="tab-panel" data-tab="Rekap">
-        <div class="month-picker-bar">
-          <button type="button" class="neu-icon-btn month-prev-btn" aria-label="Bulan Sebelumnya">&#9664;</button>
-          <button type="button" id="rekapMonthTrigger" class="neu-pill-btn month-label-btn">Desember 2026</button>
-          <button type="button" class="neu-icon-btn month-next-btn" aria-label="Bulan Berikutnya">&#9654;</button>
+      <section id="tab-anggaran" class="tab-panel" data-tab="Anggaran">
+        <div id="anggaranPillNav" class="anggaran-pill-nav">
+          <button type="button" class="neu-chip active" data-anggaran-pill="pagu">Pagu</button>
+          <button type="button" class="neu-chip" data-anggaran-pill="rutin">Rutin</button>
+          <button type="button" class="neu-chip" data-anggaran-pill="target">Target</button>
+          <button type="button" class="neu-chip" data-anggaran-pill="utang">Utang</button>
         </div>
 
-        <div class="neu-card rekap-summary-card">
-          <h2 class="card-subtitle">Arus Kas (Cash Flow) Bulan Ini</h2>
-          <div class="rekap-summary-grid">
-            <div class="stat-inset-box">
-              <span class="stat-label">Pemasukan</span>
-              <span id="rekapIncome" class="stat-value stat-value--income">Rp 0</span>
-            </div>
-            <div class="stat-inset-box">
-              <span class="stat-label">Pengeluaran</span>
-              <span id="rekapExpense" class="stat-value stat-value--expense">Rp 0</span>
-            </div>
-            <div class="stat-inset-box stat-inset-box--full">
-              <span class="stat-label">Cash Flow Bersih Bulan Ini</span>
-              <span id="rekapBalance" class="stat-value">Rp 0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="neu-card rekap-summary-card">
-          <h2 class="card-subtitle">Kekayaan Bersih (Net Worth)</h2>
-          <div class="rekap-summary-grid">
-            <div class="stat-inset-box stat-inset-box--full">
-              <span class="stat-label">Total Kekayaan Bersih</span>
-              <span id="rekapNetWorth" class="stat-value">Rp 0</span>
-            </div>
-            <div class="stat-inset-box">
-              <span class="stat-label">Total Saldo Rekening</span>
-              <span id="rekapTotalWallet" class="stat-value stat-value--income">Rp 0</span>
-            </div>
-            <div class="stat-inset-box">
-              <span class="stat-label">Piutang - Hutang</span>
-              <span id="rekapDebtNet" class="stat-value">Rp 0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="neu-card rekap-compare-card">
-          <h2 class="card-subtitle">Pengeluaran per Anggota</h2>
-          <div class="compare-bar-track">
-            <div id="rekapAyahBar" class="compare-bar-ayah" style="width: 50%;"></div>
-            <div id="rekapBundaBar" class="compare-bar-bunda" style="width: 50%;"></div>
-          </div>
-          <div class="compare-legend">
-            <div class="compare-legend-item">
-              <span class="legend-dot legend-dot--ayah"></span>
-              <div>
-                <div class="legend-name">Ayah</div>
-                <div id="rekapAyahAmount" class="legend-val">Rp 0 (0%)</div>
+        <div id="anggaran-pill-pagu" class="anggaran-subpanel">
+          <div class="neu-card">
+            <h2 class="card-subtitle">Ringkasan Anggaran Keluarga</h2>
+            <div class="card-stats-grid">
+              <div class="stat-inset-box">
+                <span class="stat-label">Total Anggaran Keluarga</span>
+                <span id="paguFamilyTotal" class="stat-value">Rp 0</span>
+              </div>
+              <div class="stat-inset-box">
+                <span id="paguPartnerLabel" class="stat-label">Rencana Pasangan</span>
+                <span id="paguPartnerTotal" class="stat-value">Rp 0</span>
               </div>
             </div>
-            <div class="compare-legend-item compare-legend-item--right">
-              <div>
-                <div class="legend-name">Bunda</div>
-                <div id="rekapBundaAmount" class="legend-val">Rp 0 (0%)</div>
+          </div>
+
+          <div class="neu-card">
+            <div class="section-header-row">
+              <h2 id="paguMyTitle" class="card-subtitle">Target Pagu Mandiri</h2>
+              <span id="myRolloverBadge" class="budget-pct-badge">Rollover: Rp 0</span>
+            </div>
+            <div class="form-group">
+              <label for="inputMyPagu" class="form-label">Target Pagu Bulanan Tetap (Rp)</label>
+              <div class="inline-input-row">
+                <input type="number" id="inputMyPagu" class="neu-input" min="0" step="50000" placeholder="0">
+                <button type="button" id="btnSaveMyPagu" class="neu-btn neu-btn--primary">Simpan</button>
               </div>
-              <span class="legend-dot legend-dot--bunda"></span>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-inline-label">
+                <input type="checkbox" id="chkMyRollover">
+                <span>Aktifkan Rollover sisa pagu bulan lalu</span>
+              </label>
+            </div>
+            <div id="myAllocStatus" class="alloc-status-box">Alokasi kategori: 0%</div>
+          </div>
+
+          <div class="neu-card">
+            <h2 class="card-subtitle">Proporsi Rencana Kategori Pribadi</h2>
+            <div class="donut-wrap">
+              <div id="paguDonutChart" class="donut-chart">
+                <div class="donut-hole">
+                  <span class="donut-hole-label">Total Rencana</span>
+                  <span id="paguDonutTotal" class="donut-hole-val">Rp 0</span>
+                </div>
+              </div>
+              <div id="paguDonutLegend" class="donut-legend"></div>
             </div>
           </div>
-        </div>
 
-        <div class="neu-card">
-          <div class="section-header-row">
-            <h2 class="card-subtitle">Pos Tabungan &amp; Dana Darurat</h2>
-            <button type="button" id="btnAddSaving" class="neu-chip">+ Pos</button>
+          <div class="neu-card">
+            <div class="section-header-row">
+              <h2 class="card-subtitle">Rencana Kategori Mandiri</h2>
+              <button type="button" id="btnAddCategory" class="neu-chip">+ Kategori</button>
+            </div>
+            <div id="paguCategoryList" class="akun-category-list"></div>
           </div>
-          <div id="rekapFreeSavingsInfo" class="list-meta-label">Dana bebas belum dialokasikan: Rp 0</div>
-          <div id="rekapSavingsList" class="savings-list"></div>
         </div>
 
-        <div class="neu-card">
-          <div class="section-header-row">
-            <h2 class="card-subtitle">Hutang &amp; Piutang</h2>
-            <button type="button" id="btnAddDebt" class="neu-chip">+ Catat</button>
+        <div id="anggaran-pill-rutin" class="anggaran-subpanel hidden">
+          <div class="neu-card">
+            <div class="section-header-row">
+              <h2 class="card-subtitle">Tagihan &amp; Langganan Rutin</h2>
+              <button type="button" id="btnAddRecurring" class="neu-chip">+ Rutin</button>
+            </div>
+            <div id="anggaranRecurringList" class="akun-category-list"></div>
           </div>
-          <div id="rekapDebtList" class="debt-list"></div>
         </div>
 
-        <div class="section-header-row">
-          <h2 class="section-title">Rekap Anggaran Per Kategori</h2>
+        <div id="anggaran-pill-target" class="anggaran-subpanel hidden">
+          <div class="neu-card">
+            <div class="section-header-row">
+              <h2 class="card-subtitle">Target Tabungan (Sinking Fund)</h2>
+              <button type="button" id="btnAddSaving" class="neu-chip">+ Target</button>
+            </div>
+            <div id="anggaranSavingsList" class="savings-list"></div>
+          </div>
         </div>
-        <div id="rekapCategoryList" class="category-breakdown-list"></div>
-        <div id="rekapCategoryDetail" class="rekap-cat-detail hidden"></div>
 
-        <button type="button" id="btnCopyWa" class="neu-btn neu-btn--primary full-width-btn">
-          Salin Ringkasan WhatsApp
-        </button>
+        <div id="anggaran-pill-utang" class="anggaran-subpanel hidden">
+          <div class="neu-card">
+            <div class="section-header-row">
+              <h2 class="card-subtitle">Utang Kita</h2>
+              <button type="button" id="btnAddDebt" class="neu-chip">+ Catat</button>
+            </div>
+            <div id="anggaranHutangList" class="debt-list"></div>
+          </div>
+          <div class="neu-card">
+            <h2 class="card-subtitle">Piutang</h2>
+            <div id="anggaranPiutangList" class="debt-list"></div>
+          </div>
+        </div>
       </section>
 
       <section id="tab-akun" class="tab-panel" data-tab="Akun">
+        <div class="neu-card akun-section-card">
+          <button type="button" id="btnLockApp" class="neu-btn neu-btn--primary full-width-btn">
+            Kunci / Ganti ke Layar PIN
+          </button>
+        </div>
+
         <div class="neu-card akun-section-card">
           <h2 class="card-subtitle">Tampilan Tema</h2>
           <p id="themeStatusText" class="setting-desc" style="margin-bottom: 12px;">Clean Solid (Default)</p>
@@ -320,33 +342,10 @@
 
         <div id="akunWalletsCard" class="neu-card akun-section-card">
           <div class="section-header-row">
-            <h2 class="card-subtitle">Kelola Rekening / Dompet</h2>
+            <h2 class="card-subtitle">Dompet / Rekening</h2>
             <button type="button" id="btnAddWallet" class="neu-chip">+ Rekening</button>
           </div>
           <div id="akunWalletList" class="akun-category-list"></div>
-        </div>
-
-        <div class="neu-card akun-section-card">
-          <div class="section-header-row">
-            <h2 class="card-subtitle">Kelola Transaksi Berulang</h2>
-            <button type="button" id="btnAddRecurring" class="neu-chip">+ Rutin</button>
-          </div>
-          <div id="akunRecurringList" class="akun-category-list"></div>
-        </div>
-
-        <div class="neu-card akun-section-card">
-          <div class="section-header-row">
-            <h2 class="card-subtitle">Budget &amp; Kategori</h2>
-            <button type="button" id="btnAddCategory" class="neu-chip">+ Kategori</button>
-          </div>
-          <div class="form-group">
-            <label for="inputTotalBudget" class="form-label">Budget Total Bulanan (Rp)</label>
-            <div class="inline-input-row">
-              <input type="number" id="inputTotalBudget" class="neu-input" min="0" step="50000" placeholder="0">
-              <button type="button" id="btnSaveTotalBudget" class="neu-btn">Simpan</button>
-            </div>
-          </div>
-          <div id="akunCategoryList" class="akun-category-list"></div>
         </div>
 
         <div class="neu-card akun-section-card">
@@ -364,20 +363,20 @@
     </main>
 
     <nav class="bottom-nav" aria-label="Navigasi Utama">
-      <button type="button" class="nav-item active" data-target="tab-home">
+      <button type="button" class="nav-item active" data-target="tab-beranda">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-        <span class="nav-label">Home</span>
+        <span class="nav-label">Beranda</span>
       </button>
-      <button type="button" class="nav-item" data-target="tab-riwayat">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-        <span class="nav-label">Riwayat</span>
+      <button type="button" class="nav-item" data-target="tab-laporan">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span class="nav-label">Laporan</span>
       </button>
       <button type="button" id="btnOpenAddSheet" class="nav-add-btn" aria-label="Tambah Transaksi">
         <svg class="nav-add-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button type="button" class="nav-item" data-target="tab-rekap">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-        <span class="nav-label">Rekap</span>
+      <button type="button" class="nav-item" data-target="tab-anggaran">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 14h6"/></svg>
+        <span class="nav-label">Anggaran</span>
       </button>
       <button type="button" class="nav-item" data-target="tab-akun">
         <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
@@ -573,7 +572,7 @@
         </select>
       </div>
       <div class="form-group">
-        <label for="catFormBudget" class="form-label">Budget Bulanan (Rp)</label>
+        <label for="catFormBudget" class="form-label">Rencana Anggaran Bulanan (Rp)</label>
         <input type="number" id="catFormBudget" class="neu-input" min="0" step="50000" placeholder="0">
       </div>
       <div class="modal-action-row">
@@ -642,11 +641,11 @@
     </div>
 
     <div id="modalDebtForm" class="neu-modal hidden">
-      <h3 id="debtFormTitle" class="modal-title">Catat Hutang / Piutang</h3>
+      <h3 id="debtFormTitle" class="modal-title">Catat Utang / Piutang</h3>
       <div class="form-group">
         <label for="debtFormType" class="form-label">Jenis</label>
         <select id="debtFormType" class="neu-input">
-          <option value="Hutang">Hutang</option>
+          <option value="Hutang">Utang Kita</option>
           <option value="Piutang">Piutang</option>
         </select>
       </div>
@@ -660,7 +659,7 @@
           <input type="number" id="debtFormTotal" class="neu-input" min="0" step="10000" placeholder="0">
         </div>
         <div class="form-group">
-          <label for="debtFormDue" class="form-label">Jatuh Tempo</label>
+          <label for="debtFormDue" class="form-label">Jatuh Tempo (Opsional)</label>
           <input type="date" id="debtFormDue" class="neu-input">
         </div>
       </div>
@@ -679,7 +678,7 @@
     </div>
 
     <div id="modalDebtPayment" class="neu-modal hidden">
-      <h3 id="debtPayTitle" class="modal-title">Bayar Cicilan</h3>
+      <h3 id="debtPayTitle" class="modal-title">Catat Cicilan</h3>
       <p id="debtPaySubtitle" class="modal-subtitle">Sisa: Rp 0</p>
       <div class="form-group">
         <label for="debtPayAmount" class="form-label">Nominal Pembayaran (Rp)</label>
@@ -700,24 +699,25 @@
     </div>
 
     <div id="modalSavingForm" class="neu-modal hidden">
-      <h3 id="savingFormTitle" class="modal-title">Tambah Pos Tabungan</h3>
+      <h3 id="savingFormTitle" class="modal-title">Tambah Target Tabungan</h3>
       <div class="form-group">
-        <label for="savingFormName" class="form-label">Nama Pos Tabungan</label>
-        <input type="text" id="savingFormName" class="neu-input" placeholder="Contoh: Dana Darurat">
+        <label for="savingFormName" class="form-label">Nama Target</label>
+        <input type="text" id="savingFormName" class="neu-input" placeholder="Contoh: Perpanjang SIM / Pajak Motor">
       </div>
       <div class="two-col-fields">
         <div class="form-group">
-          <label for="savingFormTarget" class="form-label">Target (Rp)</label>
+          <label for="savingFormTarget" class="form-label">Total Biaya (Rp)</label>
           <input type="number" id="savingFormTarget" class="neu-input" min="0" step="50000" placeholder="0">
         </div>
         <div class="form-group">
-          <label for="savingFormCurrent" class="form-label">Terkumpul (Rp)</label>
-          <input type="number" id="savingFormCurrent" class="neu-input" min="0" step="50000" placeholder="0">
+          <label for="savingFormDuration" class="form-label">Durasi (Bulan)</label>
+          <input type="number" id="savingFormDuration" class="neu-input" min="1" max="240" value="12">
         </div>
       </div>
+      <div id="savingMonthlyPreview" class="list-meta-label">Sisihan per bulan: Rp 0</div>
       <div class="form-group">
-        <label for="savingFormDate" class="form-label">Target Tanggal</label>
-        <input type="date" id="savingFormDate" class="neu-input">
+        <label for="savingFormCurrent" class="form-label">Sudah Terkumpul (Rp)</label>
+        <input type="number" id="savingFormCurrent" class="neu-input" min="0" step="50000" placeholder="0">
       </div>
       <div class="form-group">
         <label for="savingFormNote" class="form-label">Catatan</label>
@@ -732,8 +732,8 @@
     <div id="modalRecurringForm" class="neu-modal hidden">
       <h3 id="recurringFormTitle" class="modal-title">Tambah Transaksi Rutin</h3>
       <div class="form-group">
-        <label for="recFormName" class="form-label">Nama Transaksi Rutin</label>
-        <input type="text" id="recFormName" class="neu-input" placeholder="Contoh: Token Listrik / Gaji">
+        <label for="recFormName" class="form-label">Nama Tagihan / Rutin</label>
+        <input type="text" id="recFormName" class="neu-input" placeholder="Contoh: WiFi / Listrik / SPP">
       </div>
       <div class="two-col-fields">
         <div class="form-group">
@@ -759,7 +759,7 @@
         </div>
       </div>
       <div class="form-group">
-        <label for="recFormWallet" class="form-label">Rekening</label>
+        <label for="recFormWallet" class="form-label">Dompet / Rekening</label>
         <select id="recFormWallet" class="neu-input"></select>
       </div>
       <div class="form-group">
