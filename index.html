@@ -139,6 +139,11 @@
         </div>
 
         <div id="laporanRingkasanView">
+          <div class="wallet-carousel-wrap">
+            <div id="laporanWalletCarousel" class="laporan-wallet-carousel"></div>
+            <div id="laporanWalletDots" class="carousel-dots"></div>
+          </div>
+
           <div class="neu-card">
             <h2 class="card-subtitle">Progres Penggunaan Anggaran</h2>
             <div class="budget-bars-stack">
@@ -154,6 +159,11 @@
                   <span id="repTotalSpent">Terpakai: Rp 0</span>
                   <span id="repTotalPlan">Rencana: Rp 0</span>
                 </div>
+              </div>
+
+              <div class="total-saldo-row">
+                <span class="total-saldo-label">Total Saldo Saat Ini</span>
+                <span id="repTotalSaldo" class="total-saldo-val">Rp 0</span>
               </div>
 
               <div class="budget-bar-block">
@@ -201,23 +211,47 @@
             <input type="search" id="riwayatSearchInput" class="neu-input" placeholder="Cari item, toko, kategori, rekening...">
           </div>
 
-          <div class="filter-row">
-            <div class="filter-group" id="riwayatTypeFilter">
-              <button type="button" class="neu-chip active" data-type="Semua">Semua</button>
-              <button type="button" class="neu-chip" data-type="Pengeluaran">Pengeluaran</button>
-              <button type="button" class="neu-chip" data-type="Pemasukan">Pemasukan</button>
-              <button type="button" class="neu-chip" data-type="Transfer">Transfer</button>
-              <button type="button" class="neu-chip" data-type="Lainnya">Hutang/Rekon</button>
+          <div class="riwayat-filter-bar">
+            <button type="button" id="btnFilterAyah" class="riwayat-role-btn riwayat-role-btn--ayah" data-role-filter="Ayah">Ayah</button>
+            <button type="button" id="btnFilterBunda" class="riwayat-role-btn riwayat-role-btn--bunda" data-role-filter="Bunda">Bunda</button>
+            <button type="button" id="btnToggleFilterPanel" class="riwayat-filter-icon-btn" aria-label="Filter Kategori dan Jenis" aria-expanded="false">
+              <svg class="filter-funnel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span id="filterActiveDot" class="filter-active-dot hidden"></span>
+            </button>
+          </div>
+
+          <div id="riwayatFilterPanel" class="riwayat-filter-panel hidden">
+            <div class="form-group">
+              <label for="riwayatCatFilter" class="form-label">Kategori</label>
+              <select id="riwayatCatFilter" class="neu-input">
+                <option value="Semua">Semua Kategori</option>
+              </select>
             </div>
+            <div class="two-col-fields">
+              <div class="form-group">
+                <label for="riwayatTypeSelect" class="form-label">Jenis Transaksi</label>
+                <select id="riwayatTypeSelect" class="neu-input">
+                  <option value="Semua">Semua Jenis</option>
+                  <option value="Pengeluaran">Pengeluaran</option>
+                  <option value="Pemasukan">Pemasukan</option>
+                  <option value="Transfer">Transfer</option>
+                  <option value="Lainnya">Hutang/Rekon</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="riwayatWalletFilter" class="form-label">Dompet / Rekening</label>
+                <select id="riwayatWalletFilter" class="neu-input">
+                  <option value="Semua">Semua Dompet</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" id="btnResetRiwayatFilter" class="neu-chip hidden">Reset Filter</button>
           </div>
 
-          <div class="form-group">
-            <select id="riwayatWalletFilter" class="neu-input">
-              <option value="Semua">Semua Dompet / Rekening</option>
-            </select>
+          <div class="riwayat-meta-row">
+            <span id="riwayatCountLabel" class="list-meta-label">0 transaksi</span>
+            <div id="riwayatActiveChips" class="riwayat-active-chips"></div>
           </div>
-
-          <div id="riwayatCountLabel" class="list-meta-label">0 transaksi</div>
           <div id="riwayatList" class="tx-list"></div>
         </div>
       </section>
@@ -612,7 +646,6 @@
           <select id="walletFormOwner" class="neu-input">
             <option value="Ayah">Ayah</option>
             <option value="Bunda">Bunda</option>
-            <option value="Bersama">Bersama</option>
           </select>
         </div>
         <div class="form-group">

@@ -25,6 +25,9 @@
   let selectedRekapCategory = null;
   let activeLaporanMode = 'ringkasan';
   let activeAnggaranPill = 'pagu';
+  let riwayatRoleFilter = 'Semua';
+  let riwayatCatFilter = 'Semua';
+  let riwayatFilterOpen = false;
   let pinInput = '';
   let isUnlocked = false;
 
@@ -436,7 +439,36 @@
     barEl.className = 'cat-bar-fill cat-bar-fill--' + status;
   }
 
+  function renderLaporanWalletCarousel() {
+    const carousel = document.getElementById('laporanWalletCarousel');
+    const dotsEl = document.getElementById('laporanWalletDots');
+    if (state.wallets.length === 0) {
+      carousel.innerHTML = '<div class="empty-state" style="width:100%;">Belum ada dompet atau rekening.</div>';
+      dotsEl.innerHTML = '';
+      return;
+    }
+    carousel.innerHTML = state.wallets.map((w) => {
+      const ownerCls = w.pemilik === 'Bunda'
+        ? 'laporan-wallet-card--bunda'
+        : (w.pemilik === 'Ayah' ? 'laporan-wallet-card--ayah' : '');
+      return `
+        <div class="laporan-wallet-card ${ownerCls}">
+          <span class="laporan-wallet-owner">${escapeHtml(w.pemilik)} &bull; ${escapeHtml(w.jenis_akun)}</span>
+          <span class="laporan-wallet-name">${escapeHtml(w.nama_akun)}</span>
+          <span class="laporan-wallet-saldo">${formatDisplayRp(w.saldo_terakhir)}</span>
+        </div>
+      `;
+    }).join('');
+    dotsEl.innerHTML = state.wallets.map((_, idx) => `
+      <button type="button" class="carousel-dot ${idx === 0 ? 'active' : ''}" data-slide-idx="${idx}" aria-label="Dompet ${idx + 1}"></button>
+    `).join('');
+  }
+
   function renderLaporanRingkasan() {
+    renderLaporanWalletCarousel();
+    const metrics = computeFinancialMetrics();
+    document.getElementById('repTotalSaldo').textContent = formatDisplayRp(metrics.totalWallets);
+
     const txs = getMonthTransactions();
     let totalExp = 0;
     let ayahExp = 0;
@@ -567,18 +599,49 @@
   let riwayatType = 'Semua';
 
   function renderLaporanRiwayat() {
+    const catSel = document.getElementById('riwayatCatFilter');
+    const prevCat = riwayatCatFilter;
+    const uniqueCatNames = Array.from(new Set(state.categories.map((c) => c.nama)));
+    catSel.innerHTML = '<option value="Semua">Semua Kategori</option>' +
+      uniqueCatNames.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+    if (prevCat === 'Semua' || uniqueCatNames.includes(prevCat)) {
+      catSel.value = prevCat;
+    } else {
+      riwayatCatFilter = 'Semua';
+      catSel.value = 'Semua';
+    }
+
+    const typeSel = document.getElementById('riwayatTypeSelect');
+    typeSel.value = riwayatType;
+
     const walletSel = document.getElementById('riwayatWalletFilter');
     const prevWallet = walletSel.value || 'Semua';
-    walletSel.innerHTML = '<option value="Semua">Semua Dompet / Rekening</option>' +
+    walletSel.innerHTML = '<option value="Semua">Semua Dompet</option>' +
       state.wallets.map((w) => `<option value="${escapeHtml(w.id)}">${escapeHtml(w.nama_akun)}</option>`).join('');
     if (prevWallet === 'Semua' || state.wallets.some((w) => w.id === prevWallet)) {
       walletSel.value = prevWallet;
     }
 
-    const query = (document.getElementById('riwayatSearchInput').value || '').trim().toLowerCase();
+    document.getElementById('btnFilterAyah').classList.toggle('active', riwayatRoleFilter === 'Ayah');
+    document.getElementById('btnFilterBunda').classList.toggle('active', riwayatRoleFilter === 'Bunda');
+
     const walletFilter = walletSel.value;
+    const hasSubFilter = riwayatCatFilter !== 'Semua' || riwayatType !== 'Semua' || walletFilter !== 'Semua';
+    const hasAnyFilter = hasSubFilter || riwayatRoleFilter !== 'Semua';
+    document.getElementById('filterActiveDot').classList.toggle('hidden', !hasSubFilter);
+    document.getElementById('btnResetRiwayatFilter').classList.toggle('hidden', !hasAnyFilter);
+    document.getElementById('riwayatFilterPanel').classList.toggle('hidden', !riwayatFilterOpen);
+    document.getElementById('btnToggleFilterPanel').setAttribute('aria-expanded', riwayatFilterOpen ? 'true' : 'false');
+
+    const query = (document.getElementById('riwayatSearchInput').value || '').trim().toLowerCase();
 
     const txs = getMonthTransactions().filter((tx) => {
+      if (riwayatRoleFilter !== 'Semua' && (tx.pengisi || 'Ayah') !== riwayatRoleFilter) {
+        return false;
+      }
+      if (riwayatCatFilter !== 'Semua' && (tx.kategori || 'Lainnya') !== riwayatCatFilter) {
+        return false;
+      }
       if (riwayatType === 'Lainnya') {
         if (tx.jenis !== 'Bayar Hutang' && tx.jenis !== 'Terima Piutang' && tx.jenis !== 'Rekonsiliasi') return false;
       } else if (riwayatType !== 'Semua' && tx.jenis !== riwayatType) {
@@ -595,6 +658,16 @@
     });
 
     document.getElementById('riwayatCountLabel').textContent = txs.length + ' transaksi';
+
+    const chips = [];
+    if (riwayatRoleFilter !== 'Semua') chips.push(riwayatRoleFilter);
+    if (riwayatCatFilter !== 'Semua') chips.push(riwayatCatFilter);
+    if (riwayatType !== 'Semua') chips.push(riwayatType === 'Lainnya' ? 'Hutang/Rekon' : riwayatType);
+    if (walletFilter !== 'Semua') chips.push(getWalletName(walletFilter));
+    document.getElementById('riwayatActiveChips').innerHTML = chips
+      .map((c) => `<span class="riwayat-active-chip">${escapeHtml(c)}</span>`)
+      .join('');
+
     const listEl = document.getElementById('riwayatList');
     if (txs.length === 0) {
       listEl.innerHTML = '<div class="empty-state">Tidak ada transaksi yang cocok.</div>';
@@ -1914,13 +1987,55 @@
       renderLaporan();
     });
 
+    document.getElementById('laporanWalletCarousel').addEventListener('scroll', (e) => {
+      const el = e.currentTarget;
+      const cards = el.querySelectorAll('.laporan-wallet-card');
+      if (cards.length === 0) return;
+      const stepWidth = cards[0].offsetWidth + 12;
+      const activeIdx = Math.min(cards.length - 1, Math.max(0, Math.round(el.scrollLeft / stepWidth)));
+      document.querySelectorAll('#laporanWalletDots .carousel-dot').forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === activeIdx);
+      });
+    }, { passive: true });
+
+    document.getElementById('laporanWalletDots').addEventListener('click', (e) => {
+      const dot = e.target.closest('.carousel-dot');
+      if (!dot) return;
+      const idx = Number(dot.dataset.slideIdx) || 0;
+      const carousel = document.getElementById('laporanWalletCarousel');
+      const cards = carousel.querySelectorAll('.laporan-wallet-card');
+      if (cards[idx]) {
+        carousel.scrollTo({ left: idx * (cards[0].offsetWidth + 12), behavior: 'smooth' });
+      }
+    });
+
     document.getElementById('riwayatSearchInput').addEventListener('input', renderLaporanRiwayat);
+    document.getElementById('btnFilterAyah').addEventListener('click', () => {
+      riwayatRoleFilter = riwayatRoleFilter === 'Ayah' ? 'Semua' : 'Ayah';
+      renderLaporanRiwayat();
+    });
+    document.getElementById('btnFilterBunda').addEventListener('click', () => {
+      riwayatRoleFilter = riwayatRoleFilter === 'Bunda' ? 'Semua' : 'Bunda';
+      renderLaporanRiwayat();
+    });
+    document.getElementById('btnToggleFilterPanel').addEventListener('click', () => {
+      riwayatFilterOpen = !riwayatFilterOpen;
+      renderLaporanRiwayat();
+    });
+    document.getElementById('riwayatCatFilter').addEventListener('change', (e) => {
+      riwayatCatFilter = e.target.value;
+      renderLaporanRiwayat();
+    });
+    document.getElementById('riwayatTypeSelect').addEventListener('change', (e) => {
+      riwayatType = e.target.value;
+      renderLaporanRiwayat();
+    });
     document.getElementById('riwayatWalletFilter').addEventListener('change', renderLaporanRiwayat);
-    document.getElementById('riwayatTypeFilter').addEventListener('click', (e) => {
-      const chip = e.target.closest('.neu-chip');
-      if (!chip) return;
-      riwayatType = chip.dataset.type;
-      document.querySelectorAll('#riwayatTypeFilter .neu-chip').forEach((c) => c.classList.toggle('active', c === chip));
+    document.getElementById('btnResetRiwayatFilter').addEventListener('click', () => {
+      riwayatRoleFilter = 'Semua';
+      riwayatCatFilter = 'Semua';
+      riwayatType = 'Semua';
+      document.getElementById('riwayatWalletFilter').value = 'Semua';
       renderLaporanRiwayat();
     });
 

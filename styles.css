@@ -2314,3 +2314,217 @@ button {
   border: 1px solid var(--border);
   box-shadow: var(--neu-in);
 }
+
+#laporanModeToggle .seg-btn.active,
+#anggaranPillNav .neu-chip.active {
+  background: var(--accent-dark);
+  color: #FFFFFF;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: var(--neu-out-sm);
+}
+
+.total-saldo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-in);
+}
+
+.total-saldo-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.total-saldo-val {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.wallet-carousel-wrap {
+  margin-bottom: 16px;
+}
+
+.laporan-wallet-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+}
+
+.laporan-wallet-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.laporan-wallet-card {
+  scroll-snap-align: start;
+  flex: 0 0 78%;
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--neu-out-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.laporan-wallet-card--ayah {
+  background: #EA580C;
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+.laporan-wallet-card--bunda {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+.laporan-wallet-owner {
+  font-size: 0.74rem;
+  font-weight: 700;
+  opacity: 0.88;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.laporan-wallet-name {
+  font-size: 1rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.laporan-wallet-saldo {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.carousel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--text-muted);
+  opacity: 0.3;
+  transition: width 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.carousel-dot.active {
+  width: 18px;
+  opacity: 1;
+  background: var(--accent-dark);
+}
+
+.riwayat-filter-bar {
+  display: grid;
+  grid-template-columns: 4fr 4fr 2fr;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.riwayat-role-btn,
+.riwayat-filter-icon-btn {
+  height: 42px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-out-sm);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: background-color var(--anim), color var(--anim), transform 0.15s ease;
+}
+
+.riwayat-role-btn:active,
+.riwayat-filter-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.riwayat-role-btn--ayah.active {
+  background: #EA580C;
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+.riwayat-role-btn--bunda.active {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: transparent;
+}
+
+.filter-funnel-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.filter-active-dot {
+  position: absolute;
+  top: 7px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-dark);
+}
+
+.riwayat-filter-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--neu-out-sm);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.riwayat-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+
+.riwayat-meta-row .list-meta-label {
+  margin: 0;
+}
+
+.riwayat-active-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.riwayat-active-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
