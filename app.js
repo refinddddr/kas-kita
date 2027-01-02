@@ -57,6 +57,7 @@
           debts: Array.isArray(parsed.debts) ? parsed.debts : [],
           recurring: Array.isArray(parsed.recurring) ? parsed.recurring : [],
           savings: Array.isArray(parsed.savings) ? parsed.savings : [],
+          members: Array.isArray(parsed.members) ? parsed.members : [],
           settings: Object.assign({}, APP_CONFIG.DEFAULT_SETTINGS, parsed.settings || {})
         };
       }
@@ -69,6 +70,7 @@
       debts: [],
       recurring: [],
       savings: [],
+      members: [],
       settings: structuredClone(APP_CONFIG.DEFAULT_SETTINGS)
     };
   }
@@ -817,6 +819,9 @@
   }
 
   function renderAkun() {
+    const activeRole = state.settings.pengisi_aktif === 'Bunda' ? 'Bunda' : 'Ayah';
+    document.getElementById('ubahPinTitle').textContent = 'Ubah PIN (' + activeRole + ')';
+
     const walletListEl = document.getElementById('akunWalletList');
     if (state.wallets.length === 0) {
       walletListEl.innerHTML = '<div class="empty-state">Belum ada rekening.</div>';
@@ -1261,6 +1266,15 @@
         }
         if (Array.isArray(json.data.tabungan)) {
           state.savings = json.data.tabungan;
+        }
+        if (Array.isArray(json.data.anggota) && json.data.anggota.length > 0) {
+          state.members = json.data.anggota.map((m) => ({
+            id: String(m.id || ''),
+            nama: String(m.nama || m.role || ''),
+            role: String(m.role || 'Ayah'),
+            pin: String(m.pin || '').replace(/^'/, '').trim().padStart(4, '0'),
+            created_at: String(m.created_at || '')
+          }));
         }
         if (json.data.pengaturan && typeof json.data.pengaturan === 'object') {
           const p = json.data.pengaturan;
@@ -1755,6 +1769,15 @@
     document.getElementById('savingMonthlyPreview').textContent = 'Sisihan per bulan: ' + formatDisplayRp(sisihan);
   }
 
+  function getMemberPin(role) {
+    const targetRole = role === 'Bunda' ? 'Bunda' : 'Ayah';
+    const member = (state.members || []).find((m) => m.role === targetRole || m.nama === targetRole);
+    if (member && member.pin) {
+      return String(member.pin).replace(/^'/, '').trim().padStart(4, '0');
+    }
+    return String(APP_CONFIG.DEFAULT_PINS[targetRole]).padStart(4, '0');
+  }
+
   function updatePinDots() {
     const dots = document.querySelectorAll('#pinDots .pin-dot');
     dots.forEach((dot, idx) => {
@@ -1783,11 +1806,12 @@
     updatePinDots();
 
     if (pinInput.length === 4) {
-      const pinAyah = String(state.settings.pin_ayah || APP_CONFIG.DEFAULT_PINS.Ayah).padStart(4, '0');
-      const pinBunda = String(state.settings.pin_bunda || APP_CONFIG.DEFAULT_PINS.Bunda).padStart(4, '0');
+      const enteredPin = String(pinInput).trim().padStart(4, '0');
+      const pinAyah = getMemberPin('Ayah');
+      const pinBunda = getMemberPin('Bunda');
       let role = null;
-      if (pinInput === pinAyah) role = 'Ayah';
-      else if (pinInput === pinBunda) role = 'Bunda';
+      if (enteredPin === pinAyah) role = 'Ayah';
+      else if (enteredPin === pinBunda) role = 'Bunda';
 
       if (role) {
         isUnlocked = true;
@@ -1960,6 +1984,52 @@
       document.getElementById('pinErrorMsg').textContent = '';
       document.getElementById('app').classList.add('hidden');
       document.getElementById('pinLockScreen').classList.remove('hidden');
+    });
+
+    document.getElementById('btnSavePin').addEventListener('click', async () => {
+      const activeRole = state.settings.pengisi_aktif === 'Bunda' ? 'Bunda' : 'Ayah';
+      const partnerRole = activeRole === 'Bunda' ? 'Ayah' : 'Bunda';
+      const oldPinRaw = document.getElementById('inputOldPin').value.trim();
+      const newPinRaw = document.getElementById('inputNewPin').value.trim();
+      const confirmPinRaw = document.getElementById('inputConfirmPin').value.trim();
+
+      if (!/^\d{4}$/.test(oldPinRaw) || oldPinRaw.padStart(4, '0') !== getMemberPin(activeRole)) {
+        showToast('PIN lama tidak sesuai');
+        return;
+      }
+      if (!/^\d{4}$/.test(newPinRaw)) {
+        showToast('PIN baru wajib tepat 4 digit angka');
+        return;
+      }
+      if (newPinRaw !== confirmPinRaw) {
+        showToast('Konfirmasi PIN baru tidak cocok');
+        return;
+      }
+      if (newPinRaw === getMemberPin(partnerRole)) {
+        showToast('PIN baru tidak boleh sama dengan PIN pasangan');
+        return;
+      }
+
+      const idx = state.members.findIndex((m) => m.role === activeRole || m.nama === activeRole);
+      const updatedMember = {
+        id: idx !== -1 && state.members[idx].id ? state.members[idx].id : 'usr-' + activeRole.toLowerCase(),
+        nama: activeRole,
+        role: activeRole,
+        pin: newPinRaw,
+        created_at: idx !== -1 && state.members[idx].created_at ? state.members[idx].created_at : new Date().toISOString()
+      };
+      if (idx !== -1) state.members[idx] = updatedMember;
+      else state.members.push(updatedMember);
+
+      saveState();
+      document.getElementById('inputOldPin').value = '';
+      document.getElementById('inputNewPin').value = '';
+      document.getElementById('inputConfirmPin').value = '';
+      showToast('PIN ' + activeRole + ' berhasil diperbarui');
+
+      if (getGasUrl()) {
+        await postToGas({ action: 'saveMember', member: updatedMember });
+      }
     });
 
     document.getElementById('themeOptionGroup').addEventListener('click', (e) => {

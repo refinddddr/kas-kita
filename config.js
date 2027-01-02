@@ -4,8 +4,8 @@ const APP_CONFIG = {
   GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzM5hnNihGa4uL3gUdCqBydPAf3P8t_BoFIid6o-jDkcFihiVwp0rvNIy9c_NT0SADqbw/exec',
   STORAGE_KEY: 'kas_kita_state_v1',
   DEFAULT_PINS: {
-    Ayah: '1111',
-    Bunda: '2222'
+    Ayah: '2121',
+    Bunda: '3321'
   },
   DEFAULT_CATEGORIES: [
     { id: 'cat-makan-ayah', nama: 'Makan & Minum', jenis: 'Pengeluaran', ikon: 'utensils', budget_bulanan: 1500000, pemilik: 'Ayah' },
