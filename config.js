@@ -23,7 +23,7 @@ const APP_CONFIG = {
   DEFAULT_SETTINGS: {
     budget_total: 7550000,
     pengisi_aktif: 'Ayah',
-    tema: 'light',
+    tema: 'clean',
     hide_nominal: false,
     gas_url: ''
   }

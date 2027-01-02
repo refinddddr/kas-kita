@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" data-theme="clean">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -85,7 +85,7 @@
             <svg id="iconEyeOpen" class="privacy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             <svg id="iconEyeClosed" class="privacy-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
           </button>
-          <button id="headerUserPill" class="user-pill user-pill--ayah" type="button" aria-label="Ringkasan Kontribusi">
+          <button id="headerUserPill" class="user-pill user-pill--ayah" type="button" aria-label="Ringkasan Pengeluaran">
             <span class="user-pill-dot"></span>
             <span id="headerUserLabel">Ayah</span>
           </button>
@@ -146,11 +146,11 @@
           </div>
           <div class="wealth-role-grid">
             <div class="wealth-role-box wealth-role-box--ayah">
-              <span class="stat-label">Simpanan Ayah</span>
+              <span class="stat-label">Ayah</span>
               <span id="homeAyahSavings" class="stat-value stat-value--ayah">Rp 0</span>
             </div>
             <div class="wealth-role-box wealth-role-box--bunda">
-              <span class="stat-label">Simpanan Bunda</span>
+              <span class="stat-label">Bunda</span>
               <span id="homeBundaSavings" class="stat-value stat-value--bunda">Rp 0</span>
             </div>
           </div>
@@ -256,7 +256,7 @@
         </div>
 
         <div class="neu-card rekap-compare-card">
-          <h2 class="card-subtitle">Porsi Pengeluaran Ayah vs Bunda</h2>
+          <h2 class="card-subtitle">Pengeluaran per Anggota</h2>
           <div class="compare-bar-track">
             <div id="rekapAyahBar" class="compare-bar-ayah" style="width: 50%;"></div>
             <div id="rekapBundaBar" class="compare-bar-bunda" style="width: 50%;"></div>
@@ -309,22 +309,12 @@
 
       <section id="tab-akun" class="tab-panel" data-tab="Akun">
         <div class="neu-card akun-section-card">
-          <h2 class="card-subtitle">Pengisi Aktif</h2>
-          <div class="segmented-control">
-            <button type="button" id="btnSetAyah" class="seg-btn seg-btn--ayah active" data-pengisi="Ayah">Ayah</button>
-            <button type="button" id="btnSetBunda" class="seg-btn seg-btn--bunda" data-pengisi="Bunda">Bunda</button>
-          </div>
-        </div>
-
-        <div class="neu-card akun-section-card">
-          <div class="setting-row">
-            <div>
-              <h2 class="card-subtitle">Tampilan Tema</h2>
-              <p id="themeStatusText" class="setting-desc">Mode Terang (Soft Light)</p>
-            </div>
-            <button type="button" id="btnToggleTheme" class="neu-switch" role="switch" aria-checked="false" aria-label="Toggle Mode Gelap">
-              <span class="neu-switch-thumb"></span>
-            </button>
+          <h2 class="card-subtitle">Tampilan Tema</h2>
+          <p id="themeStatusText" class="setting-desc" style="margin-bottom: 12px;">Clean Solid (Default)</p>
+          <div id="themeOptionGroup" class="theme-option-grid">
+            <button type="button" class="theme-opt-btn active" data-theme-opt="clean">Clean Solid</button>
+            <button type="button" class="theme-opt-btn" data-theme-opt="neumorph-light">Neumorph Terang</button>
+            <button type="button" class="theme-opt-btn" data-theme-opt="neumorph-dark">Neumorph Gelap</button>
           </div>
         </div>
 
@@ -653,21 +643,12 @@
 
     <div id="modalDebtForm" class="neu-modal hidden">
       <h3 id="debtFormTitle" class="modal-title">Catat Hutang / Piutang</h3>
-      <div class="two-col-fields">
-        <div class="form-group">
-          <label for="debtFormType" class="form-label">Jenis</label>
-          <select id="debtFormType" class="neu-input">
-            <option value="Hutang">Hutang</option>
-            <option value="Piutang">Piutang</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="debtFormOwner" class="form-label">Pengisi</label>
-          <select id="debtFormOwner" class="neu-input">
-            <option value="Ayah">Ayah</option>
-            <option value="Bunda">Bunda</option>
-          </select>
-        </div>
+      <div class="form-group">
+        <label for="debtFormType" class="form-label">Jenis</label>
+        <select id="debtFormType" class="neu-input">
+          <option value="Hutang">Hutang</option>
+          <option value="Piutang">Piutang</option>
+        </select>
       </div>
       <div class="form-group">
         <label for="debtFormParty" class="form-label">Nama Pihak / Instansi</label>
@@ -777,18 +758,9 @@
           <input type="number" id="recFormDay" class="neu-input" min="1" max="28" value="1">
         </div>
       </div>
-      <div class="two-col-fields">
-        <div class="form-group">
-          <label for="recFormWallet" class="form-label">Rekening</label>
-          <select id="recFormWallet" class="neu-input"></select>
-        </div>
-        <div class="form-group">
-          <label for="recFormOwner" class="form-label">Pengisi</label>
-          <select id="recFormOwner" class="neu-input">
-            <option value="Ayah">Ayah</option>
-            <option value="Bunda">Bunda</option>
-          </select>
-        </div>
+      <div class="form-group">
+        <label for="recFormWallet" class="form-label">Rekening</label>
+        <select id="recFormWallet" class="neu-input"></select>
       </div>
       <div class="form-group">
         <label for="recFormNote" class="form-label">Catatan</label>

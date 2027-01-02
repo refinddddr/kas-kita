@@ -1,4 +1,5 @@
-:root {
+:root,
+html[data-theme="clean"] {
   --bg: #F4F6F9;
   --surface: #FFFFFF;
   --surface-muted: #F8FAFC;
@@ -28,17 +29,52 @@
   --anim: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-theme="dark"] {
-  --bg: #0F172A;
-  --surface: #1E293B;
-  --surface-muted: #0F172A;
-  --border: #334155;
+html[data-theme="neumorph-light"] {
+  --bg: #EFF1F5;
+  --surface: #EFF1F5;
+  --surface-muted: #EFF1F5;
+  --border: transparent;
+  --text: #1E293B;
+  --text-muted: #64748B;
+  --shadow-dark: rgba(163, 177, 198, 0.55);
+  --shadow-light: rgba(255, 255, 255, 0.85);
+  --neu-out: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+  --neu-out-sm: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+  --neu-in: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+  --neu-in-double: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+  --ayah: #F97316;
+  --ayah-dark: #EA580C;
+  --ayah-soft: rgba(249, 115, 22, 0.14);
+  --bunda: #10B981;
+  --bunda-dark: #059669;
+  --bunda-soft: rgba(16, 185, 129, 0.14);
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+}
+
+html[data-theme="neumorph-dark"] {
+  --bg: #1E222A;
+  --surface: #1E222A;
+  --surface-muted: #1E222A;
+  --border: transparent;
   --text: #F1F5F9;
   --text-muted: #94A3B8;
-  --shadow-dark: rgba(0, 0, 0, 0.35);
-  --shadow-light: rgba(255, 255, 255, 0);
-  --ayah-soft: rgba(234, 88, 12, 0.2);
-  --bunda-soft: rgba(22, 163, 74, 0.2);
+  --shadow-dark: rgba(11, 13, 17, 0.72);
+  --shadow-light: rgba(45, 51, 63, 0.65);
+  --neu-out: 8px 8px 16px var(--shadow-dark), -8px -8px 16px var(--shadow-light);
+  --neu-out-sm: 4px 4px 9px var(--shadow-dark), -4px -4px 9px var(--shadow-light);
+  --neu-in: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+  --neu-in-double: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+  --ayah: #F97316;
+  --ayah-dark: #EA580C;
+  --ayah-soft: rgba(249, 115, 22, 0.2);
+  --bunda: #10B981;
+  --bunda-dark: #059669;
+  --bunda-soft: rgba(16, 185, 129, 0.2);
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
 }
 
 * {
@@ -385,6 +421,7 @@ button {
 .stat-inset-box {
   background: var(--surface-muted);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-in);
   border-radius: var(--radius-md);
   padding: 12px 14px;
   display: flex;
@@ -578,13 +615,14 @@ button {
   border-radius: var(--radius-md);
   background: var(--surface-muted);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-in-double);
   font-size: 0.92rem;
   transition: border-color var(--anim), box-shadow var(--anim);
 }
 
 .neu-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--ayah-soft);
+  box-shadow: var(--neu-in-double), 0 0 0 3px var(--ayah-soft);
 }
 
 .neu-textarea {
@@ -621,6 +659,7 @@ button {
 .neu-chip.active {
   background: var(--surface-muted);
   border-color: var(--accent);
+  box-shadow: var(--neu-in);
   color: var(--text);
 }
 
@@ -734,6 +773,7 @@ button {
 .cat-break-item.active {
   border-color: var(--accent);
   background: var(--surface-muted);
+  box-shadow: var(--neu-in);
 }
 
 .cat-break-top {
@@ -2082,4 +2122,29 @@ button {
 
 .rekap-cat-metric-val--danger {
   color: var(--danger);
+}
+
+.theme-option-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.theme-opt-btn {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-out-sm);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  transition: border-color var(--anim), box-shadow var(--anim), color var(--anim);
+}
+
+.theme-opt-btn.active {
+  border-color: var(--accent);
+  box-shadow: var(--neu-in);
+  color: var(--accent-dark);
 }

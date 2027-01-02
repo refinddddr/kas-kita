@@ -222,15 +222,31 @@
     }
   }
 
-  function applyThemeAndIdentity() {
-    const theme = state.settings.tema === 'dark' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-    document.getElementById('metaThemeColor').setAttribute('content', theme === 'dark' ? '#0F172A' : '#F4F6F9');
+  function normalizeTheme(raw) {
+    if (raw === 'neumorph-light') return 'neumorph-light';
+    if (raw === 'neumorph-dark' || raw === 'dark') return 'neumorph-dark';
+    return 'clean';
+  }
 
-    const themeSwitch = document.getElementById('btnToggleTheme');
-    const themeText = document.getElementById('themeStatusText');
-    themeSwitch.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
-    themeText.textContent = theme === 'dark' ? 'Mode Gelap (Dark Slate)' : 'Mode Terang (Clean Solid)';
+  function applyThemeAndIdentity() {
+    const theme = normalizeTheme(state.settings.tema);
+    state.settings.tema = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    const metaColors = {
+      'clean': '#F4F6F9',
+      'neumorph-light': '#EFF1F5',
+      'neumorph-dark': '#1E222A'
+    };
+    const themeLabels = {
+      'clean': 'Clean Solid (Default)',
+      'neumorph-light': 'Soft Neumorphism (Terang)',
+      'neumorph-dark': 'Soft Neumorphism (Gelap)'
+    };
+    document.getElementById('metaThemeColor').setAttribute('content', metaColors[theme]);
+    document.getElementById('themeStatusText').textContent = themeLabels[theme];
+    document.querySelectorAll('#themeOptionGroup .theme-opt-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.themeOpt === theme);
+    });
 
     const isHidden = Boolean(state.settings.hide_nominal);
     document.getElementById('btnTogglePrivacy').setAttribute('aria-pressed', isHidden ? 'true' : 'false');
@@ -251,9 +267,6 @@
     headerPill.classList.toggle('user-pill--ayah', pengisi === 'Ayah');
     headerPill.classList.toggle('user-pill--bunda', pengisi === 'Bunda');
     document.getElementById('headerUserLabel').textContent = state.settings.active_member_name || pengisi;
-
-    document.getElementById('btnSetAyah').classList.toggle('active', pengisi === 'Ayah');
-    document.getElementById('btnSetBunda').classList.toggle('active', pengisi === 'Bunda');
   }
 
   function getMonthTransactions() {
@@ -339,9 +352,17 @@
     const txs = getMonthTransactions();
     let totalExp = 0;
     let totalInc = 0;
+    let ayahExp = 0;
+    let bundaExp = 0;
     txs.forEach((t) => {
-      if (t.jenis === 'Pemasukan') totalInc += Number(t.nominal) || 0;
-      else if (t.jenis === 'Pengeluaran') totalExp += Number(t.nominal) || 0;
+      const amt = Number(t.nominal) || 0;
+      if (t.jenis === 'Pemasukan') {
+        totalInc += amt;
+      } else if (t.jenis === 'Pengeluaran') {
+        totalExp += amt;
+        if (t.pengisi === 'Bunda') bundaExp += amt;
+        else ayahExp += amt;
+      }
     });
 
     const budget = Number(state.settings.budget_total) || 0;
@@ -359,8 +380,8 @@
     const metrics = computeFinancialMetrics();
     document.getElementById('homeTotalSavings').textContent = formatDisplayRp(metrics.totalWallets);
     document.getElementById('homeNetWorth').textContent = formatDisplayRp(metrics.netWorth);
-    document.getElementById('homeAyahSavings').textContent = formatDisplayRp(metrics.ayahSavings);
-    document.getElementById('homeBundaSavings').textContent = formatDisplayRp(metrics.bundaSavings);
+    document.getElementById('homeAyahSavings').textContent = formatDisplayRp(ayahExp);
+    document.getElementById('homeBundaSavings').textContent = formatDisplayRp(bundaExp);
 
     const debtStrip = document.getElementById('homeDebtQuickSummary');
     if (metrics.totalHutang > 0 || metrics.totalPiutang > 0) {
@@ -1466,7 +1487,7 @@
       'Cash Flow: ' + formatRp(inc - exp),
       'Kekayaan Bersih: ' + formatRp(metrics.netWorth),
       '',
-      '*Porsi Pengeluaran:*',
+      '*Pengeluaran Anggota:*',
       '- Ayah: ' + formatRp(ayah),
       '- Bunda: ' + formatRp(bunda),
       '',
@@ -1653,22 +1674,10 @@
 
     document.getElementById('btnCopyWa').addEventListener('click', copyWhatsAppSummary);
 
-    document.getElementById('btnSetAyah').addEventListener('click', () => {
-      state.settings.pengisi_aktif = 'Ayah';
-      saveState();
-      applyThemeAndIdentity();
-      showToast('Pengisi aktif: Ayah');
-    });
-
-    document.getElementById('btnSetBunda').addEventListener('click', () => {
-      state.settings.pengisi_aktif = 'Bunda';
-      saveState();
-      applyThemeAndIdentity();
-      showToast('Pengisi aktif: Bunda');
-    });
-
-    document.getElementById('btnToggleTheme').addEventListener('click', () => {
-      state.settings.tema = state.settings.tema === 'dark' ? 'light' : 'dark';
+    document.getElementById('themeOptionGroup').addEventListener('click', (e) => {
+      const btn = e.target.closest('.theme-opt-btn');
+      if (!btn) return;
+      state.settings.tema = normalizeTheme(btn.dataset.themeOpt);
       saveState();
       applyThemeAndIdentity();
     });
@@ -1932,7 +1941,6 @@
       editingDebtId = null;
       document.getElementById('debtFormTitle').textContent = 'Catat Hutang / Piutang';
       document.getElementById('debtFormType').value = 'Hutang';
-      document.getElementById('debtFormOwner').value = state.settings.pengisi_aktif || 'Ayah';
       document.getElementById('debtFormParty').value = '';
       document.getElementById('debtFormTotal').value = '';
       document.getElementById('debtFormDue').value = '';
@@ -1962,7 +1970,6 @@
         editingDebtId = d.id;
         document.getElementById('debtFormTitle').textContent = 'Edit Hutang / Piutang';
         document.getElementById('debtFormType').value = d.jenis;
-        document.getElementById('debtFormOwner').value = d.pengisi;
         document.getElementById('debtFormParty').value = d.nama_pihak;
         document.getElementById('debtFormTotal').value = d.total_nominal;
         document.getElementById('debtFormDue').value = d.jatuh_tempo || '';
@@ -1986,7 +1993,7 @@
 
     document.getElementById('btnSaveDebtForm').addEventListener('click', async () => {
       const jenis = document.getElementById('debtFormType').value;
-      const pengisi = document.getElementById('debtFormOwner').value;
+      const pengisi = state.settings.pengisi_aktif || 'Ayah';
       const nama_pihak = document.getElementById('debtFormParty').value.trim();
       const total_nominal = Number(document.getElementById('debtFormTotal').value) || 0;
       const jatuh_tempo = document.getElementById('debtFormDue').value;
@@ -2187,7 +2194,6 @@
       document.getElementById('recFormType').value = 'Pengeluaran';
       document.getElementById('recFormAmount').value = '';
       document.getElementById('recFormDay').value = '1';
-      document.getElementById('recFormOwner').value = state.settings.pengisi_aktif || 'Ayah';
       document.getElementById('recFormNote').value = '';
       populateRecurringCategories('Pengeluaran', '');
       populateWalletSelect(document.getElementById('recFormWallet'), getDefaultWalletId(state.settings.pengisi_aktif || 'Ayah'));
@@ -2223,7 +2229,6 @@
         populateRecurringCategories(r.jenis, r.kategori);
         document.getElementById('recFormAmount').value = r.nominal;
         document.getElementById('recFormDay').value = r.tanggal_jatuh_tempo;
-        document.getElementById('recFormOwner').value = r.pengisi;
         document.getElementById('recFormNote').value = r.catatan || '';
         populateWalletSelect(document.getElementById('recFormWallet'), r.akun_id);
         openModal('modalRecurringForm');
@@ -2249,7 +2254,7 @@
       const nominal = Number(document.getElementById('recFormAmount').value) || 0;
       const tanggal_jatuh_tempo = Math.min(28, Math.max(1, Number(document.getElementById('recFormDay').value) || 1));
       const akun_id = document.getElementById('recFormWallet').value;
-      const pengisi = document.getElementById('recFormOwner').value;
+      const pengisi = state.settings.pengisi_aktif || 'Ayah';
       const catatan = document.getElementById('recFormNote').value.trim();
 
       if (!nama || nominal <= 0) {
